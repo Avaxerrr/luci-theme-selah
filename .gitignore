@@ -1,0 +1,15 @@
+node_modules/
+tools/
+staging/
+dist/
+__pycache__/
+*.zip
+*.apk
+*.adb
+*.pem
+*.key
+*.pfx
+*.dpapi
+.env*
+!.env.example
+!keys/selah.pub.pem

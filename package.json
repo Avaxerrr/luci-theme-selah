@@ -1,0 +1,15 @@
+{
+  "name": "luci-theme-selah",
+  "devDependencies": {
+    "unkernel": "^0.3.0-261211-8c60aa6",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "lucide-static": "^1.96.0",
+    "playwright-core": "^1.66.1"
+  },
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node check.cjs && node bootstrap-test.cjs && node native-test.cjs && node polish-test.cjs && node update-test.cjs && node dashboard-test.cjs",
+    "package": "node --experimental-wasm-jspi package.mjs"
+  }
+}

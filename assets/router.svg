@@ -1,0 +1,47 @@
+<svg class="routerart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 230" aria-hidden="true">
+<defs>
+ <linearGradient id="ant"><stop stop-color="#111c28"/><stop offset=".28" stop-color="#465464"/><stop offset=".51" stop-color="#293746"/><stop offset="1" stop-color="#111a23"/></linearGradient>
+ <linearGradient id="lid" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#424e5c"/><stop offset=".49" stop-color="#2b3848"/><stop offset="1" stop-color="#151f30"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1=".9" x2=".95" y2=".2"><stop stop-color="#293449"/><stop offset=".55" stop-color="#131d2e"/><stop offset="1" stop-color="#354253"/></linearGradient>
+ <pattern id="slots" width="5" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+  <rect width="2.9" height="4" fill="#0a1420"/><rect x="3" width="1" height="4" fill="#667380"/>
+ </pattern>
+ <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+  <circle cx="1.1" cy="1.1" r="1" fill="#0c1621"/>
+ </pattern>
+ <filter id="blur" x="-40%" y="-100%" width="180%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+ <g id="stick">
+  <path d="M-6 1L-4 -94Q0 -98 4 -94L6 1Z" fill="url(#ant)"/>
+  <path d="M-3 -93L-4 -2" stroke="#84909d" stroke-width=".7" opacity=".6"/>
+  <rect x="-6.5" width="13" height="10" rx="2" fill="url(#ant)"/>
+  <rect x="-5" y="10" width="10" height="8" rx="1" fill="#15202a"/>
+ </g>
+</defs>
+<g fill="none" stroke="#4bc2aa">
+ <ellipse cx="186" cy="166" rx="145" ry="51" stroke-opacity=".48"/>
+ <ellipse cx="186" cy="166" rx="183" ry="71" stroke-opacity=".32"/>
+ <ellipse cx="186" cy="166" rx="223" ry="92" stroke-opacity=".22"/>
+ <ellipse cx="186" cy="166" rx="267" ry="117" stroke-opacity=".15"/>
+</g>
+<g fill="#4bc2aa"><circle cx="41" cy="166" r="3"/><circle cx="299" cy="110" r="3.1"/><circle cx="88" cy="226" r="2.5"/></g>
+<path d="M56 163L211 131L320 157L201 203Z" fill="#053a37" opacity=".36" filter="url(#blur)"/>
+<g transform="translate(2 5)">
+ <use href="#stick" transform="translate(88 118) rotate(-13)"/>
+ <use href="#stick" transform="translate(142 108) rotate(-6)"/>
+ <use href="#stick" transform="translate(202 105) rotate(4)"/>
+ <use href="#stick" transform="translate(260 119) rotate(13)"/>
+ <path d="M56 136L306 134L302 155Q302 160 296 161L175 194Q166 196 156 193L64 162Q58 160 58 154Z" fill="#101c2a"/>
+ <path d="M56 135L169 167L306 133L304 149L168 186L58 155Z" fill="url(#edge)"/>
+ <path d="M58 141L163 170L163 184L58 155Z" fill="#0f1824"/>
+ <path d="M64 144L159 171L159 180L64 153Z" fill="url(#slots)" opacity=".85"/>
+ <path d="M56 135Q55 132 62 131L201 107Q207 106 215 108L304 131Q310 134 302 136L172 171Q168 172 162 170Z" fill="url(#lid)" stroke="#52606f" stroke-width="1"/>
+ <path d="M62 133L202 108L239 118L102 144Z" fill="url(#slots)" opacity=".85"/>
+ <path d="M104 145L243 119L295 133L166 167Z" fill="url(#dots)" opacity=".82"/>
+ <path d="M62 133L167 164L303 133L167 170Z" fill="#556072" opacity=".68"/>
+ <path d="M109 146L242 119L265 125L136 154Z" fill="url(#lid)"/>
+ <g transform="matrix(1 -.225 .85 .34 165 142)" fill="#adb7bf"><text font-family="Arial,sans-serif" font-size="16" font-weight="900" letter-spacing="1">Selah</text></g>
+ <g transform="translate(218 165) skewY(-15)" fill="#60ffca">
+  <rect width="5" height="2" rx="1"/><rect x="11" width="5" height="2" rx="1"/><rect x="22" width="5" height="2" rx="1"/><rect x="33" width="5" height="2" rx="1"/>
+ </g>
+</g>
+</svg>

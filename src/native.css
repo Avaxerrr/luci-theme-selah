@@ -1,0 +1,199 @@
+/* Native LuCI surfaces. Leave validation, event bindings and section visibility to LuCI. */
+body.sl-ready #maincontent .sl-duplicate{display:none}
+body.sl-ready #maincontent,body.sl-ready>footer{max-width:1580px;margin-inline:auto;width:100%;box-sizing:border-box}
+body.sl-ready>footer{display:block;align-self:stretch;padding:0 clamp(20px,3.2vw,54px) 22px}
+body.sl-ready>footer>span[hidden]{display:none!important}
+.sl-ready .sl-build{display:flex;align-items:center;width:100%;box-sizing:border-box;gap:10px;border-top:1px solid var(--rule);padding:12px 0;color:var(--sub)}
+.sl-build b{font-weight:800;color:var(--ink)}
+body.sl-ready>footer .sl-build span{margin:0}
+.sl-sep{color:var(--faint)}
+.sl-ready .sl-about{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 auto;padding:0 7px;border-radius:9px;font:740 13px/1.4 var(--font-sans);color:var(--green);background:transparent;border:0;box-shadow:none;text-shadow:none;min-height:40px;cursor:pointer}
+.sl-ready .sl-about:hover{background:var(--wash)}
+.sl-ready .sl-about-intro{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:0 14px;padding:17px;background:var(--wash);border-radius:14px;font-size:13px;color:var(--sub)}
+.sl-ready .sl-about-intro b{font-size:21px;line-height:1.35;color:var(--ink);font-weight:800;letter-spacing:-.5px}
+.sl-about-logo{grid-row:1/3;width:46px;height:46px;background:url(logo.svg) center/contain no-repeat}
+.sl-about-info{padding:10px 0 3px}
+.sl-ready .sl-spec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 1px;border-bottom:1px solid var(--rule);font:550 13px/1.55 var(--font-sans);color:var(--sub)}
+.sl-spec b{text-align:right;color:var(--ink);font-weight:730;overflow-wrap:anywhere}
+.sl-ready .sl-credits{color:var(--sub);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.sl-ready .sl-credits summary{cursor:pointer;padding:12px 0 6px;font-weight:720;color:var(--green)}
+.sl-ready .sl-credits p{font:inherit;color:inherit;margin:8px 0}
+.sl-ready .sl-credits a{color:var(--green)}
+.sl-up-title{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.sl-up-title::-webkit-details-marker{display:none}
+.sl-ready .sl-build .sl-icon,.sl-ready .sl-up-title .sl-chevron-right{width:16px;height:16px;color:var(--green)}
+.sl-ready details[open]>summary .sl-chevron-right{transform:rotate(90deg)}
+.sl-ready #maincontent>.sl-upgrade.alert-message{padding:12px 16px;gap:12px;border-radius:15px;border:1px solid color-mix(in srgb,var(--sl-blue) 30%,var(--rule));margin:0 0 20px;align-items:flex-start}
+.sl-upgrade>div:first-child{min-width:0;flex:auto!important}
+.sl-upgrade>div:last-child{flex:none!important}
+.sl-upgrade h4[hidden]{display:none!important}
+.sl-up-title{min-height:38px}
+.sl-ready .sl-up-title>.sl-cloud-download{background-color:var(--sl-blue);width:23px;height:23px;--glyph:url(icons/cloud-download.svg)}
+.sl-up-desc{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;font-size:13px;line-height:1.5}
+.sl-up-version{color:var(--sub);font-size:12px;font-weight:670}
+.sl-up-toggle{font-size:12px;font-weight:730;color:var(--green);margin-left:auto;white-space:nowrap}
+.sl-up-content{padding:14px 0 2px;color:var(--sub)}
+.sl-up-content table.table{table-layout:fixed;width:100%;margin:12px 0 16px}
+.sl-up-content :is(p,.btn){font-size:13px}
+.sl-ready .sl-up-content .btn{margin-top:8px}
+.sl-ready header #indicators:has(>[data-indicator=poll-status]:only-child){border:0;padding:4px 0}
+.sl-ready header #indicators [data-indicator=poll-status]{display:flex;align-items:center;justify-content:center;gap:11px;box-sizing:border-box;width:100%;padding:11px 14px;border:0;border-radius:9px;box-shadow:none;font:700 13px/1.45 var(--font-sans);color:var(--sl-gold);background:transparent;text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer}
+.sl-ready header #indicators [data-indicator=poll-status][data-style=active]{color:var(--green)}
+.sl-ready header #indicators [data-indicator=poll-status]:is(:hover,:focus-visible){background:var(--lite)}
+.sl-ready header #indicators .sl-poll-action{--glyph:url(icons/pause.svg);margin-left:auto;width:16px;height:16px}
+.sl-ready header #indicators [data-style=inactive] .sl-poll-action{--glyph:url(icons/play.svg)}
+.sl-ready header #indicators [data-indicator=poll-status]:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+@keyframes sl-live{50%{opacity:.48}}
+@media(prefers-reduced-motion:no-preference){
+ .sl-ready header [data-indicator=poll-status][data-style=active]:before{animation:sl-live 2.6s ease-in-out infinite}
+}
+@media(min-width:1000px){
+ .sl-ready.sl-compact header #indicators:has(>[data-indicator=poll-status]:only-child){position:static;padding:8px 0;width:100%;max-width:none;text-align:center}
+ .sl-ready.sl-compact header #indicators [data-indicator=poll-status]:only-child{font-size:0;gap:5px;padding:10px 3px}
+ .sl-ready.sl-compact header #indicators .sl-poll-action{margin-left:0}
+}
+@media(max-width:999px){
+ .sl-ready header #indicators:has(>[data-indicator=poll-status]:only-child){flex:0 1 auto;width:auto;order:0;margin-left:auto}
+ .sl-ready header:has(#indicators>[data-indicator=poll-status]:only-child) .sl-out{margin-left:0}
+}
+body.sl-ready #maincontent :is(.btn,.cbi-button,.cbi-dropdown,.ifacebadge,.ifacebox,.zonebadge,.ifacebox-head),body.sl-ready #modal_overlay .modal:not(.login) :is(.btn,.cbi-dropdown,.ifacebadge,.ifacebox,.zonebadge){background-image:none;box-shadow:none;text-shadow:none}
+body.sl-ready #maincontent :is(.btn,.cbi-button):not(.positive,.negative,.important,.cbi-button-add,.cbi-button-apply,.cbi-button-action,.cbi-button-save,.cbi-button-edit,.cbi-button-positive,.cbi-button-negative,.cbi-button-remove,.cbi-button-reset,.cbi-button-delete,.danger){color:var(--sub);background-color:var(--lite);border:1px solid var(--rule)}
+body.sl-ready #maincontent :is(.btn,.cbi-button):is(.negative,.cbi-button-remove,.cbi-button-negative,.cbi-button-reset,.cbi-button-delete){color:var(--sl-red);border:1px solid color-mix(in srgb,var(--sl-red) 48%,var(--rule));background:color-mix(in srgb,var(--sl-red) 5%,var(--card))}
+body.sl-ready #maincontent :is(.btn,.cbi-button):not(:disabled,[disabled]):hover{box-shadow:0 0 0 1px currentColor inset}
+body.sl-ready #maincontent .cbi-dropdown:not(.btn,.cbi-button,.cbi-input-invalid){background:var(--lite);color:var(--ink);border-radius:9px;border-color:var(--rule)}
+.sl-ready .cbi-dropdown[open] > ul.dropdown{background:var(--card);border:1px solid var(--rule);box-shadow:0 9px 22px #03192d29;border-radius:10px;color:var(--ink)}
+.sl-ready .cbi-dropdown[open] > ul.dropdown > li:is(:hover,.focus,[selected].focus,[selected]:hover){background:var(--wash);color:var(--green)}
+body.sl-ready #maincontent .cbi-value-field input:is([type=checkbox],[type=radio]){appearance:auto;width:17px;height:17px;min-height:0;vertical-align:middle;background-image:none;accent-color:var(--green)}
+body.sl-ready #view .table .cbi-section-actions :is(.btn,.cbi-button){margin:3px 2px}
+body.sl-ready #view :is(.ifacebadge,.ifacebox){background-color:var(--lite);color:var(--sub);border:1px solid var(--rule);border-radius:10px;padding:5px 7px;line-height:1.45;box-sizing:border-box}
+body.sl-ready #view .ifacebox-head{border-radius:7px;font-weight:720}
+body.sl-ready #view .zonebadge{border-radius:8px;line-height:1.55;font-weight:700}
+.sl-ready #view :is(.ifacebox,.ifacebadge) img[src$="/wifi.svg"]{--sl-port:url(icons/wifi.svg)}
+.sl-ready #view :is(.ifacebox,.ifacebadge) img[src$="/bridge.svg"]{--sl-port:url(icons/network.svg)}
+.sl-ready #view :is(.ifacebox,.ifacebadge) img:is([src$="/switch.svg"],[src$="/ethernet.svg"]){--sl-port:url(icons/ethernet-port.svg)}
+.sl-ready #view .ifacebadge img[src*="/signal-"]{--sl-port:url(icons/signal.svg)}
+.sl-ready #view .ifacebadge img[src*="/signal-050"]{--sl-port:url(icons/signal-high.svg)}
+.sl-ready #view .ifacebadge img[src*="/signal-025"]{--sl-port:url(icons/signal-medium.svg)}
+.sl-ready #view .ifacebadge img[src*="/signal-000"]{--sl-port:url(icons/signal-low.svg)}
+.sl-ready #view .ifacebadge img[src*="/signal-none"]{--sl-port:url(icons/signal-zero.svg)}
+.sl-ready #view :is(.ifacebox,.ifacebadge) img:is([src$="/wifi.svg"],[src$="/bridge.svg"],[src$="/switch.svg"],[src$="/ethernet.svg"],[src*="/signal-"]){object-fit:none;object-position:-200px -200px;mask:var(--sl-port) center/contain no-repeat;background:var(--green);width:19px!important;height:19px!important;margin:2px;vertical-align:middle}
+.sl-ready #view .ifacebadge img:is([src*="/signal-000"],[src*="/signal-025"]){background:var(--sl-gold)}
+.sl-ready #view .ifacebadge img:is([src*="/signal-none"],[src*="/signal-0-0"]){background:var(--faint)}
+body.sl-ready[data-page^="admin-status-realtime"] #view svg{border:1px solid var(--rule)!important;background:var(--lite);border-radius:12px;max-width:100%}
+body.sl-ready[data-page^="admin-status-realtime"] #view svg text{fill:var(--sub)!important;font-family:var(--font-sans)!important;font-size:11px}
+body.sl-ready[data-page^="admin-status-realtime"] #view svg line{stroke:var(--faint)!important;opacity:.6}
+body.sl-ready #view .table .th{word-break:normal;overflow-wrap:normal}
+body.sl-ready #view .table select{min-width:94px;width:auto}
+body.sl-ready #view .table .td:has(>select){min-width:96px}
+body.sl-ready #view table.assoclist :is(.th,.td):nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
+body.sl-ready #view table.assoclist :is(.th,.td):nth-child(4){min-width:100px;overflow-wrap:normal}
+body.sl-ready #view table.assoclist :is(.th,.td):first-child{min-width:152px;overflow-wrap:normal}
+body.sl-ready #view table.assoclist .td:first-child .ifacebadge{min-width:140px;overflow-wrap:break-word}
+body.sl-ready #view #cbi-wireless-wifi-device .td:nth-child(2){min-width:220px}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 20px;margin:0 0 12px}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls > div{min-width:0;max-width:100%;padding:0;align-content:start;gap:6px;white-space:normal}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls > div:first-child{grid-column:1/-1}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls > div > label{min-width:0;width:100%;font-weight:700;color:var(--ink)}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .control-group{display:flex;flex-wrap:wrap;gap:5px;min-width:0;width:100%}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .control-group input{flex:1 1 120px;min-width:0;width:auto}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .control-group button.btn{margin:0;border-radius:9px;padding:8px 10px;white-space:normal}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .cbi-progressbar{min-width:0;width:100%;height:7px;margin:23px 0 4px}
+body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .cbi-progressbar::before{font:620 12px/1.45 var(--font-sans);color:var(--sub);top:auto;bottom:calc(100% + 5px);width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:530px){
+ body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .cbi-progressbar{margin-top:40px}
+ body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .pager.center{display:flex;flex-wrap:nowrap;align-items:center;gap:5px}
+ body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .pager.center .text{font-size:12px;flex:1}
+ body.sl-ready[data-page^="admin-system-package-manager"] #view .controls .pager.center .btn{min-width:39px;flex:0 0 39px;padding:7px}
+}
+body.sl-ready[data-page^="admin-system-package-manager"] #view table.table :is(th,td):nth-child(4){min-width:210px}
+body.sl-ready[data-page^="admin-system-package-manager"] #view table.table :is(th,td):first-child{width:21%;min-width:140px;overflow-wrap:break-word}
+body.sl-ready[data-page^="admin-system-package-manager"] #view table.table :is(th,td):nth-child(2){width:15%;min-width:85px}
+body.sl-ready[data-page^="admin-system-package-manager"] #view table.table :is(th,td):nth-child(3){min-width:74px;white-space:nowrap}
+body.sl-ready #view table.sl-scroll-table,body.sl-ready #view table.cbi-section-table{max-width:100%;box-sizing:border-box}
+@media(max-width:1410px){
+ body.sl-ready #view table:is(.sl-scroll-table,.cbi-section-table):not([hidden],.hidden){display:block;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--faint) var(--lite);overscroll-behavior-x:contain}
+ body.sl-ready #view .table .td,body.sl-ready #view .table .th{padding:10px 8px}
+ body.sl-ready #view table.assoclist .td:nth-child(3){min-width:136px}
+ body.sl-ready #view table.assoclist .td:nth-child(5){min-width:155px}
+ body.sl-ready #view .cbi-section-table .td:has(.ifacebox)+.td{min-width:195px}
+ body.sl-ready #view .cbi-section-table .cbi-section-actions{min-width:125px}
+}
+@media(max-width:854px){
+ body.sl-ready[data-page^="admin-system-package-manager"] #view .controls{grid-template-columns:minmax(0,1fr)}
+ body.sl-ready #view :is(#cbi-wireless-wifi-device,#cbi-network-interface) table.cbi-section-table > tbody{display:block;width:100%}
+ body.sl-ready #view :is(#cbi-wireless-wifi-device,#cbi-network-interface) table.cbi-section-table tr:has(>td.cbi-section-actions):not(.hidden,[hidden]){
+   display:grid;grid-template-columns:minmax(0,1fr);padding:12px 0;gap:9px;border-block-start:1px solid var(--rule);align-items:center
+ }
+ body.sl-ready #view :is(#cbi-wireless-wifi-device,#cbi-network-interface) table.cbi-section-table tr:has(>td.cbi-section-actions) > td.td{
+   display:block;min-width:0;width:100%!important;max-width:100%;box-sizing:border-box;text-align:left;white-space:normal;padding:0;border:none;background:none;overflow-wrap:anywhere
+ }
+ body.sl-ready #view :is(#cbi-wireless-wifi-device,#cbi-network-interface) table.cbi-section-table .td.cbi-section-actions > *{white-space:normal}
+ body.sl-ready #view :is(#cbi-wireless-wifi-device,#cbi-network-interface) .ifacebox{margin:0}
+ body.sl-ready #view :is(#cbi-wireless-wifi-device,#cbi-network-interface) .td .ifacebadge{margin-left:0}
+ body.sl-ready #view :is(#cbi-wireless-wifi-device,#cbi-network-interface) .td.cbi-section-actions .btn{padding:8px 10px;white-space:normal}
+ /* A 100% label followed by a flex-basis of zero was leaving the control on the same line. */
+ body.sl-ready :is(#view,#modal_overlay .modal:not(.login)) .cbi-value{align-items:stretch;flex-wrap:wrap;gap:5px;min-width:0;max-width:100%;box-sizing:border-box}
+ body.sl-ready :is(#view,#modal_overlay .modal:not(.login)) .cbi-value > :is(label.cbi-value-title,.cbi-value-field){flex:1 1 100%;width:100%;max-width:100%;min-width:0;margin-inline:0;box-sizing:border-box;text-align:left}
+ body.sl-ready :is(#view,#modal_overlay .modal:not(.login)) :is(.cbi-value-field,.cbi-dynlist,.cbi-section-node,.cbi-dropdown,.cbi-tabcontainer,.cbi-map,.cbi-section){min-width:0;max-width:100%;box-sizing:border-box}
+ body.sl-ready :is(#view,#modal_overlay .modal:not(.login)) .cbi-value-field > :is(input:not([type=checkbox],[type=radio],[type=button],[type=submit]),select,textarea,.cbi-dropdown:not(.btn)){width:100%;min-width:0;box-sizing:border-box;max-width:100%}
+ body.sl-ready #view .cbi-value-field :is(.btn,.cbi-button){white-space:normal;margin-block:3px}
+ body.sl-ready #view .cbi-page-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;align-items:center}
+ body.sl-ready #view .cbi-page-actions > *{margin:0;flex:none}
+ body.sl-ready #view .cbi-dynlist .add-item{display:flex;max-width:100%;min-width:0}
+ body.sl-ready #view .cbi-dynlist .add-item > :first-child{min-width:0;flex:auto}
+ body.sl-ready #view :is(.cbi-section,.cbi-tblsection){padding:14px}
+ body.sl-ready #view .cbi-tabmenu{display:flex;flex-wrap:wrap}
+ body.sl-ready[data-page^="admin-network-diagnostics"] #view .table,body.sl-ready[data-page^="admin-network-diagnostics"] #view .table :is(tbody,.tr,.td){display:block;min-width:0;width:100%!important;box-sizing:border-box}
+ body.sl-ready[data-page^="admin-network-diagnostics"] #view .table .td{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ body.sl-ready[data-page^="admin-network-diagnostics"] #view .table .td > input{flex:1;min-width:110px}
+ body.sl-ready[data-page^="admin-system-package-manager"] #view .cbi-section :is(div,p,span):not(.btn){max-width:100%;min-width:0;box-sizing:border-box;flex-wrap:wrap;white-space:normal}
+ body.sl-ready[data-page^="admin-system-package-manager"] #view .cbi-section input{min-width:0;max-width:100%}
+ body.sl-ready>footer{padding:0 16px 20px}
+ .sl-ready .sl-build{gap:6px;font-size:11px}
+ .sl-ready .sl-about{font-size:12px;padding:0 3px}
+ .sl-ready header #indicators [data-indicator=poll-status]{gap:7px;padding:10px 7px;font-size:12px}
+ .sl-ready #maincontent>.sl-upgrade.alert-message{padding:10px;gap:6px}
+ .sl-upgrade .sl-up-title{gap:5px;flex-wrap:wrap}
+ .sl-up-title .sl-up-desc{flex-direction:column;align-items:start;gap:0}
+ .sl-up-title .sl-up-toggle{margin-left:0}
+ .sl-upgrade .sl-up-title .sl-cloud-download{display:none}
+ .sl-upgrade:has(details[open]){flex-wrap:wrap}
+ .sl-upgrade:has(details[open])>div:first-child{flex:1 1 100%!important}
+ .sl-upgrade .sl-up-content .table .td,.sl-upgrade .sl-up-content .table .th{padding:6px 3px;font-size:11px;overflow-wrap:anywhere}
+}
+@media(max-width:520px){
+ .sl-up-desc{width:100%}
+ .sl-upgrade .btn{padding:7px!important;font-size:12px!important}
+ body.sl-ready #maincontent .sl-upgrade .sl-up-content .btn{white-space:normal}
+ .sl-ready .sl-upgrade .sl-up-content .table{display:table}
+ .sl-ready .sl-upgrade .sl-up-content .table .tr{display:table-row}
+ .sl-ready .sl-upgrade .sl-up-content .table :is(.td,.th){display:table-cell}
+ .sl-ready .sl-upgrade .sl-up-content .table :is(.td,.th):before{display:none}
+ body.sl-ready #view .cbi-page-actions :is(button,.btn){font-size:12px;padding-inline:9px}
+}
+@media(max-width:420px){
+ .sl-ready header #indicators [data-indicator=poll-status]{font-size:0;gap:6px;padding-inline:8px}
+ .sl-ready .sl-spec{font-size:12px;gap:8px}
+}
+@media(max-width:355px){
+ .sl-ready .sl-build{gap:4px;font-size:10.5px}
+ .sl-ready .sl-about{gap:4px}
+}
+.sl-ready .sl-projects,.sl-ready .sl-check-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.sl-ready .sl-projects{padding:12px 0}
+.sl-ready .sl-project-link{font:720 13px/1.6 var(--font-sans);color:var(--green)}
+.sl-projects a:last-child{margin-left:auto}
+.sl-ready .sl-update{border:1px solid var(--rule);border-radius:13px;padding:13px 15px;color:var(--sub)}
+.sl-ready .sl-update p{font:560 13px/1.5 var(--font-sans);color:var(--sub);margin:0 0 10px}
+.sl-ready .sl-update .sl-connection{color:var(--sl-gold);border-bottom:1px solid var(--rule);padding-bottom:10px}
+.sl-ready .sl-update .sl-check{background:var(--wash);color:var(--green);padding:9px 12px}
+.sl-ready .sl-update .sl-check:disabled{opacity:.68;cursor:default}
+.sl-ready .sl-check-opt{margin:10px 0 0;display:flex;gap:9px;align-items:center;font:600 12px/1.5 var(--font-sans);text-align:left;color:var(--sub)}
+.sl-ready .sl-check-opt input{margin:0;accent-color:var(--green)}
+.sl-ready .sl-build .sl-insecure{margin:0 0 0 auto;background:transparent;display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:6px;border:0;box-shadow:none;font:700 12px/1.5 var(--font-sans);color:var(--sl-gold)}
+.sl-ready .sl-build .sl-insecure .sl-icon{color:inherit}
+.sl-ready .sl-insecure+.sl-about{margin-left:0}
+.sl-ready .sl-check-row[hidden],.sl-ready .sl-release-dot[hidden]{display:none!important}
+.sl-ready .sl-release-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+@media(max-width:500px){.sl-ready .sl-insecure span:last-child{display:none}.sl-ready .sl-projects{gap:7px 12px}.sl-ready .sl-project-link{font-size:12px}}
+@media(max-width:370px){.sl-ready .sl-sep,.sl-ready .sl-powered{display:none}}

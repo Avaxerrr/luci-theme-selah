@@ -1,0 +1,69 @@
+const {chromium}=require('playwright-core')
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true})
+ try{
+  const p=await browser.newPage({offline:true,viewport:{width:390,height:844}})
+  p.setDefaultTimeout(3000)
+  const errors=[]
+  p.on('pageerror',err=>errors.push(err.message))
+  await p.goto(pathToFileURL(path.resolve('dist/Selah.html')).href)
+  await p.waitForSelector('.sd-hero')
+  assert(await p.isHidden('.sample-title'))
+  assert(await p.isHidden('.sl-up-content'))
+  await p.click('.sl-up-title')
+  assert(await p.isVisible('.sl-up-content table'))
+  await p.click('.sl-up-title')
+  await p.click('.sample-notice button')
+  assert(await p.isHidden('.sample-notice'))
+  const poll=p.locator('#indicators [data-indicator]')
+  await poll.press('Space')
+  assert.equal(await poll.textContent(),'Paused')
+  await poll.press('Enter')
+  assert.equal(await poll.textContent(),'Live updates')
+  await poll.click()
+  assert.equal(await poll.getAttribute('aria-label'),'Resume live updates')
+  await poll.click()
+  assert.match(await p.innerText('footer'),/Powered by OpenWrt/)
+  await p.addStyleTag({content:'footer span{margin-bottom:1em}'})
+  assert(await p.evaluate(()=>Array.from(document.querySelectorAll('footer .sl-build span')).every(n=>getComputedStyle(n).marginBottom==='0px')))
+  await p.click('.sl-about')
+  assert.match(await p.innerText('.sl-dialog'),/ASUS RT-AX52/)
+  await p.click('.sl-credits summary')
+  assert.match(await p.innerText('.sl-dialog'),/LuCI .*offline sample/)
+  assert(await p.evaluate(()=>document.querySelector('.sl-dialog').scrollWidth<=document.querySelector('.sl-dialog').clientWidth))
+  await p.keyboard.press('Escape')
+  await p.setViewportSize({width:1240,height:820})
+  await p.click('.sl-about')
+  await p.evaluate(()=>Promise.all(document.querySelector('.sl-dialog').getAnimations().map(a=>a.finished)))
+  await p.screenshot({path:'dist/About.png'})
+  await p.keyboard.press('Escape')
+  await p.evaluate(()=>location.hash='/admin/system/system')
+  await p.waitForSelector('#view .sl-field-note')
+  await p.evaluate(()=>{
+    const c=document.querySelector('#view .cbi-section')
+    const group=document.createElement('div')
+    group.className='cbi-map'
+    group.innerHTML='<h2>System</h2>'
+    c.before(group);group.append(c)
+  })
+  await p.waitForSelector('.cbi-map h2.sl-duplicate',{state:'attached'})
+  for(const width of [320,375,390,520,768,854,1024,1440]){
+    await p.setViewportSize({width,height:840})
+    const result=await p.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,document.querySelector('.cbi-value-field').offsetWidth])
+    assert(result[0]<=1&&result[1]>160,JSON.stringify({width,result}))
+  }
+  await p.evaluate(()=>{
+    document.body.dataset.page='admin-system-package-manager'
+    document.querySelector('#view').innerHTML='<div class="cbi-section"><div class="controls"><div><label>Disk space</label><div class="cbi-progressbar" title="0% used (268.00 KiB used of 95.64 MiB, 95.38 MiB free)"><div></div></div></div><div><label style="min-width:250px">Filter</label></div><div><label id="action-label">Actions</label></div></div></div>'
+  })
+  for(const width of [305,320,375,390,540,1024]){
+    await p.setViewportSize({width,height:800})
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.controls .cbi-progressbar'),'::before').whiteSpace==='normal'))
+  }
+  assert.deepEqual(errors,[])
+  console.log('Firmware details, dismiss action, footer, nested title and full-width form controls passed.')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

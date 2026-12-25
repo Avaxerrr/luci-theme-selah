@@ -1,0 +1,82 @@
+const selahVersion=Number('__SELAH_VERSION__');
+    const repository='https://github.com/Avaxerrr/luci-theme-selah';
+    const manifest='https://avaxerrr.github.io/luci-theme-selah/latest.json';
+    const external=(name,url)=>{
+      const a=el('a','sl-project-link',name);
+      a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+    };
+    function projectLinks(){
+      const links=el('div','sl-projects');
+      links.append(external('@Avaxerrr','https://github.com/Avaxerrr'),external('GitHub',repository),external('Report an issue',repository+'/issues/new'));
+      return links;
+    }
+    const autoKey='selah.updates.enabled',lastKey='selah.updates.last';
+    function readSetting(k){try{return localStorage.getItem(k)}catch{return null}}
+    function remember(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
+    const http=source&&location.protocol==='http:';
+    let updateBadge,updateStatus,checking=false,available=false;
+    let message=source?'Check GitHub Pages for a new release.':'Updates are disabled in this offline preview.';
+    function paintUpdate(){
+      if(updateBadge)updateBadge.hidden=!available;
+      if(!updateStatus)return;
+      const {description,check,actions}=updateStatus;
+      description.textContent=message;
+      check.disabled=checking||!source;
+      check.textContent=checking?'Checking…':'Check for updates';
+      actions.hidden=!available;
+    }
+    async function checkRelease(firmware){
+      if(!source||checking)return;
+      checking=true;available=false;message='Checking GitHub Pages…';paintUpdate();
+      remember(lastKey,String(Date.now()));
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),8000);
+      try{
+        const r=await fetch(manifest,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',signal:controller.signal});
+        if(!r.ok||Number(r.headers.get('content-length'))>1024)throw Error();
+        const data=await r.json();
+        if(!Number.isSafeInteger(data.version)||data.version<1||data.version>999999||data.series!=='25.12')throw Error();
+        if(!/^25\.12(?:\.|$)/.test(firmware))message='Compatibility unconfirmed. Review the release notes before installing.';
+        else if(data.version>selahVersion){
+          available=true;
+          message='Selah v'+data.version+' is available. Refresh the software lists and review luci-theme-selah before upgrading.';
+        }else message='No newer release found for OpenWrt 25.12.';
+      }catch{message='Could not check for updates. Try again or view releases.'}
+      finally{clearTimeout(timer);checking=false;paintUpdate()}
+    }
+    function initUpdates(row,about,firmware){
+      if(http){
+        const warning=button('sl-insecure','Unencrypted HTTP connection',()=>about.click());
+        warning.append(glyph('triangle-alert'),el('span','','HTTP'));about.before(warning);
+      }
+      updateBadge=el('span','sl-release-dot');updateBadge.hidden=true;
+      updateBadge.title='Selah update available';about.append(updateBadge);
+      if(source&&readSetting(autoKey)==='yes'&&Date.now()-Number(readSetting(lastKey)||0)>=86400000)checkRelease(firmware);
+    }
+    function updatePanel(firmware){
+      const panel=el('div','sl-update');
+      if(http)panel.append(el('p','sl-connection','This admin session uses unencrypted HTTP. Use a trusted HTTPS address when available.'));
+      const description=el('p','sl-check-result');description.setAttribute('role','status');
+      const check=button('sl-check','Check for Selah updates',()=>checkRelease(firmware));
+      const line=el('div','sl-check-row');
+      line.append(check,external('Release notes',repository+'/releases'));
+      const actions=el('div','sl-check-row');
+      const software=items.find(i=>i.id==='system/package-manager');
+      if(software&&source){
+        const link=el('a','sl-project-link','Open Software');
+        link.href=software.a.href;actions.append(link);
+      }
+      actions.append(external('Update guide',repository+'#updates'));
+      const opt=el('label','sl-check-opt'),toggle=el('input');toggle.type='checkbox';
+      toggle.disabled=!source;toggle.checked=!!source&&readSetting(autoKey)==='yes';
+      opt.append(toggle,el('span','','Check daily in this browser'));
+      toggle.addEventListener('change',()=>{
+        if(!remember(autoKey,toggle.checked?'yes':'no')){
+          toggle.checked=false;message='Browser storage is unavailable.';paintUpdate();return;
+        }
+        if(toggle.checked)checkRelease(firmware);
+      });
+      panel.append(description,line,actions,opt);
+      updateStatus={description,check,actions};paintUpdate();
+      return panel;
+    }

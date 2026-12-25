@@ -1,0 +1,183 @@
+name: Selah
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Prepare this main commit for release approval
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build with locked dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit
+          npm audit --audit-level=high
+          python3 prepare.py
+          python3 build.py
+          npm run package
+          node --experimental-wasm-jspi signature-test.mjs
+      - name: Browser checks and release inventory
+        run: |
+          npm test
+          python3 release.py
+          sha256sum dist/*.apk >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        with:
+          name: candidate
+          path: |
+            dist/
+            keys/selah.pub.pem
+            VERSION
+            CHANGELOG.md
+          retention-days: 3
+
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          output: scan-results
+      - name: Block high severity findings
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          files=list(pathlib.Path('scan-results').rglob('*.sarif'))
+          assert files
+          for f in files:
+            for run in json.loads(f.read_text())['runs']:
+              rules={r['id']:float(r.get('properties',{}).get('security-severity',0)) for r in run['tool']['driver'].get('rules',[])}
+              for finding in run.get('results',[]):
+                if rules.get(finding['ruleId'],0)>=7 or finding.get('level')=='error':
+                  raise SystemExit(finding['ruleId'])
+          PY
+
+  sign:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'Avaxerrr/luci-theme-selah'
+    needs: [test, scan]
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: candidate
+      - name: Verify release inputs and pinned signing tool
+        run: |
+          set -euo pipefail
+          v=$(cat VERSION)
+          [[ $v =~ ^[1-9][0-9]{0,5}$ ]]
+          rev=1
+          if [ "$v" = 1 ]; then rev=10; fi
+          pkg="luci-theme-selah-$v-r$rev.apk"
+          test -f "dist/$pkg"
+          test "$(find dist -name '*.apk' | wc -l)" = 1
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          echo '0c8c759ca7b9b1360da85c89159991ac5d8d4eaab70158c60ad46bb820a6bbec  keys/selah.pub.pem' | sha256sum -c -
+          curl -fsS https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/apk-tools-static-3.0.15-r0.apk -o builder.apk
+          echo 'faa51811a01dac892d233192b8e11c56795f93aa97ddf1f7642e93146e358e99  builder.apk' | sha256sum -c -
+          tar --ignore-zeros -xzf builder.apk sbin/apk.static
+          echo "V=$v" >> "$GITHUB_ENV"
+          echo "PKG=$pkg" >> "$GITHUB_ENV"
+      - name: Sign only the package and its index
+        env:
+          SIGNING_KEY: ${{ secrets.SELAH_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/selah-private.pem"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          cd dist
+          ../sbin/apk.static adbsign --allow-untrusted --sign-key "$key" "$PKG"
+          ../sbin/apk.static mkndx --keys-dir "$GITHUB_WORKSPACE/keys" --sign-key "$key" -o packages.adb "$PKG"
+          ../sbin/apk.static --keys-dir "$GITHUB_WORKSPACE/keys" verify "$PKG" packages.adb
+      - name: Assemble signed downloads and website
+        run: |
+          set -euo pipefail
+          mkdir -p site/apk public
+          cp dist/Selah.html site/index.html
+          cp dist/NOTICE.txt keys/selah.pub.pem site/
+          cp keys/selah.pub.pem CHANGELOG.md dist/
+          cp dist/"$PKG" dist/packages.adb site/apk/
+          printf '{"version":%s,"series":"25.12"}\n' "$V" > site/latest.json
+          (cd dist && rm SHA256SUMS.txt && sha256sum * > SHA256SUMS.txt && zip -q "../public/Selah-v$V.zip" *)
+          cp dist/"$PKG" keys/selah.pub.pem dist/packages.adb site/latest.json public/
+          (cd public && sha256sum * > SHA256SUMS.txt)
+          chmod -R a+rX site
+          tar -C site -cf "$RUNNER_TEMP/artifact.tar" .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: signed
+          path: |
+            public/
+            CHANGELOG.md
+            VERSION
+          retention-days: 7
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 3
+
+  publish:
+    needs: sign
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: signed
+      - name: Publish versioned assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(cat VERSION)
+          [[ $v =~ ^[1-9][0-9]{0,5}$ ]]
+          (cd public && sha256sum -c SHA256SUMS.txt)
+          gh release create "v$v" public/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Selah v$v" --notes-file CHANGELOG.md
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.page.outputs.page_url }}
+    steps:
+      - id: page
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
