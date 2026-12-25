@@ -35,11 +35,11 @@ fi
 set -- ./luci-theme-selah-*.apk
 test "$#" = 1 && test -f "$1" || { echo 'Place one Selah release APK beside this installer.'; exit 1; }
 apk --keys-dir "$temp/keys" verify "$1"
-apk --keys-dir "$temp/keys" --no-network add --simulate "$1"
+apk --keys-dir "$temp/keys" --repositories-file /dev/null --no-network add --simulate "$1"
 printf 'Proceed with %s installation? Type yes to continue. ' "$mode"
 read -r answer
 test "$answer" = yes || exit 1
-apk --keys-dir "$temp/keys" --no-network add "$1"
+apk --keys-dir "$temp/keys" --repositories-file /dev/null --no-network add "$1"
 if test "$mode" = --feed; then
   cp "$temp/keys/selah.pub.pem" "$key"
   printf '%s\n' "$site/apk/packages.adb" > "$feed"

@@ -13,7 +13,7 @@ See the WAN connection, live throughput and wireless clients together. Choose Ba
 Test target: ASUS RT-AX52 on OpenWrt 25.12.6 with LuCI Bootstrap. The APK is architecture-independent. Compatibility on other devices needs testing. This package does not support older opkg releases or stock vendor firmware. Back up your configuration, keep Bootstrap installed and verify SSH access before switching themes.
 
 1. Download the ZIP from [Releases](https://github.com/Avaxerrr/luci-theme-selah/releases). Extract it on your PC. Open `Selah.html` to preview with fictional data. Never flash the APK as firmware.
-2. Confirm the signing public key SHA-256 through a trusted channel. Review `install.sh` before running it as root. Copy only the script, the APK and `selah.pub.pem` to a new temporary directory on the router over SSH.
+2. For v1, use the [standalone installer](https://github.com/Avaxerrr/luci-theme-selah/releases/download/v1/install.sh) in place of the copy inside the ZIP. It isolates the APK check from unrelated cached feeds. Its SHA-256 is `5d7d71b9b17edb40b5b32c63485e5cc8b3b5d25597e902ebcafbf8b5c3bbea93`. Confirm the signing public key SHA-256 through a trusted channel. Review `install.sh` before running it as root. Copy only the script, the APK and `selah.pub.pem` to a new temporary directory on the router over SSH.
 3. From that directory, select **one** method. The script checks compatibility, disk space and the signature, then simulates the install and asks for approval.
    - `sh install.sh --once` uses a temporary key for this installation.
    - `sh install.sh --feed` also installs a system-wide trusted key and a repository for future updates. Trust is not restricted to Selah.
