@@ -1,5 +1,5 @@
 from pathlib import Path
-import shutil, json, re, tarfile, io, base64
+import hashlib, shutil, json, re, tarfile, io, base64
 from collections import OrderedDict
 fixtures=Path('tests/fixtures')
 version=Path('VERSION').read_text().strip()
@@ -44,6 +44,7 @@ skin+='\n'+Path('src/login.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/extras.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/search.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/refine.css').read_text(encoding='utf8')
+skin+='\n'+Path('src/recovery.css').read_text(encoding='utf8')
 skin+='\n:root{--selah-revision:'+revision+'}'
 script=script.replace('    // NATIVE LAYOUT',Path('src/native.js').read_text(encoding='utf8'))
 script=script.replace('    // NAVIGATION HELPERS',Path('src/polish.js').read_text(encoding='utf8'))
@@ -51,6 +52,8 @@ script=script.replace('    // DASHBOARD',Path('src/dashboard.js').read_text(enco
 script=script.replace('    // UPDATES',Path('src/updates.js').read_text(encoding='utf8')).replace('__SELAH_VERSION__',version)
 for part in ['preferences','login','personal','tour','search']:
     script=script.replace('// '+part.upper(),Path('src/'+part+'.js').read_text(encoding='utf8'))
+script=script.replace('// RECOVERY',Path('src/recovery.js').read_text(encoding='utf8'))
+script=script.replace('__SELAH_PUBLIC_KEY__',json.dumps(Path('keys/selah.pub.pem').read_text().strip()))
 write(media/'selah.js',script)
 tpl=Path('staging/usr/share/ucode/luci/template/themes/selah')
 tpl.mkdir(parents=True,exist_ok=True)
@@ -58,7 +61,7 @@ footer=Path('src/footer.ut').read_text(encoding='utf8')
 assert footer.count('</body>')==1
 write(tpl/'footer.ut','{# Selah · Bootstrap footer with deferred navigation enhancement · Apache-2.0 #}\n'+footer.replace('</body>','<script defer src="{{ media }}/selah.js?r='+revision+'"></script>\n\t</body>'))
 (media/'icons').mkdir(exist_ok=True)
-for glyph in 'house palette grip-vertical download upload rotate-ccw check signal signal-zero signal-low signal-medium signal-high sliders-horizontal panel-left-close panel-left-open circle-question-mark monitor search moon sun star menu x monitor-smartphone workflow wifi wifi-off arrow-right arrow-down arrow-up cpu memory-stick hard-drive clock-3 globe smartphone laptop microchip activity network chart-spline arrow-left pause play chevron-right copy router list-tree circle-check history pencil printer tv tablet gamepad-2 camera triangle-alert circle-alert info'.split():
+for glyph in 'house palette shield-check grip-vertical download upload rotate-ccw check signal signal-zero signal-low signal-medium signal-high sliders-horizontal panel-left-close panel-left-open circle-question-mark monitor search moon sun star menu x monitor-smartphone workflow wifi wifi-off arrow-right arrow-down arrow-up cpu memory-stick hard-drive clock-3 globe smartphone laptop microchip activity network chart-spline arrow-left pause play chevron-right copy router list-tree circle-check history pencil printer tv tablet gamepad-2 camera triangle-alert circle-alert info'.split():
     shutil.copyfile(icons/'icons'/(glyph+'.svg'),media/'icons'/(glyph+'.svg'))
     skin+=f'\n.sl-icon.sl-{glyph}{{--glyph:url("icons/{glyph}.svg")}}'
 for p in [*parents,'admin/logout']:
@@ -84,6 +87,14 @@ with tarfile.open('tools/files.tar','w') as tar:
     for folder,name,target in [(prefix,'header.ut','../bootstrap/header.ut'),(prefix,'sysauth.ut','../bootstrap/sysauth.ut'),('www/luci-static/selah','logo_48.png','../bootstrap/logo_48.png')]:
         info=tarfile.TarInfo(folder+'/'+name)
         info.type=tarfile.SYMTYPE;info.linkname=target;info.mode=0o777;tar.addfile(info)
+# Hash the actual staged files, excluding the three links to Bootstrap checked separately.
+checks=''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  /'+p.relative_to('staging').as_posix()+'\n'
+               for p in sorted(Path('staging').rglob('*')) if p.is_file())
+write(out/'selah-files.sha256',checks)
+write(out/'recover.py',Path('recover.py').read_text(encoding='utf8')
+      .replace('__SELAH_APK__',f'luci-theme-selah-{version}-r{1 if version!="1" else 10}.apk')
+      .replace('__INSTALL_HASH__',hashlib.sha256((out/'install.sh').read_bytes()).hexdigest())
+      .replace('__MANIFEST_HASH__',hashlib.sha256(checks.encode()).hexdigest()))
 inventory=['# Selah · RT-AX52 menu inventory','','OpenWrt 25.12.6 · LuCI 26.288.56989~75a306d · Bootstrap','',f'{len(parents)} main entries and {len(routes)} page targets inferred from the installed menu files, enabled services and file checks. LuCI controls visibility for each signed-in account. Log out is an action, excluded from the page count.','','| Menu | Page | View |','|---|---|---|']
 for parent,items in parents.items():
     for p in items:

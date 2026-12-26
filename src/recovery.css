@@ -1,0 +1,38 @@
+.sl-ready .sr-reminder{
+ display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:16px 19px;margin:0 0 20px;
+ border:1px solid var(--rule);background:var(--card);border-radius:15px;color:var(--ink)
+}
+.sl-ready .sr-reminder>.sl-icon{color:var(--green);width:23px;height:23px}
+.sl-ready .sr-reminder>div{flex:1 1 240px;display:grid;gap:3px}
+.sl-ready .sr-reminder b,.sl-ready .sr-steps b{font:760 15px/1.45 var(--font-sans);color:var(--ink)}
+.sl-ready .sr-reminder>div span,.sl-ready .sr-note,.sl-ready .sr-steps p{font:540 13px/1.5 var(--font-sans);color:var(--sub)}
+body.sl-ready :is(.sl-dialog,.sr-reminder) button.sr-action{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 13px;min-height:42px;
+ background:var(--wash);color:var(--green);border-radius:10px;font:740 13px/1.4 var(--font-sans);
+ cursor:pointer;box-shadow:none;text-shadow:none;border:1px solid transparent;margin:0;white-space:normal
+}
+body.sl-ready :is(.sl-dialog,.sr-reminder) button.sr-action:hover{border-color:var(--green)}
+body.sl-ready .sl-dialog :is(.sl-system-update,.sl-theme-update,.sr-health)>.sr-action{margin-top:12px;width:100%}
+.sl-ready .sr-steps{margin:0 0 16px;padding:0;list-style:none;counter-reset:sr}
+.sl-ready .sr-steps li{position:relative;margin:0;padding:0 0 18px 40px;overflow-wrap:anywhere}
+.sl-ready .sr-steps li:last-child{padding-bottom:0}
+.sl-ready .sr-steps li:before{
+ counter-increment:sr;content:counter(sr);position:absolute;left:0;top:0;
+ display:grid;place-items:center;width:28px;height:28px;background:var(--wash);color:var(--green);
+ border-radius:50%;font:780 13px/1 var(--font-sans)
+}
+.sl-ready .sr-steps p{margin:4px 0 7px}
+.sl-ready .sr-steps a{display:inline-flex;gap:5px;align-items:center}
+.sl-ready .sr-health{background:var(--paper);padding:15px;border:1px solid var(--rule);border-radius:15px;margin-bottom:14px}
+.sl-ready .sr-health dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.sl-ready .sr-health :is(dt,dd){font:580 13px/1.45 var(--font-sans);color:var(--sub);margin:0;border-bottom:1px solid var(--rule);padding:10px 0;overflow-wrap:anywhere}
+.sl-ready .sr-health dd{text-align:right;font-weight:740;color:var(--ink)}
+.sl-ready .sr-health dd[data-state=ok]{color:var(--green)}
+.sl-ready .sr-health dd[data-state=warn]{color:var(--sl-gold)}
+.sl-ready .sr-note{margin:14px 0 10px}
+@media(max-width:540px){
+ .sl-ready .sr-reminder>.sl-icon{display:none}
+ .sl-ready .sr-reminder .sr-action{width:100%}
+ .sl-ready .sr-steps li{padding-left:32px}
+ .sl-ready .sr-steps li:before{width:24px;height:24px}
+}

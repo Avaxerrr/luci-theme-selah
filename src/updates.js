@@ -69,6 +69,7 @@ const selahVersion='__SELAH_VERSION__';
       }catch{message='Could not check for updates. Try again or view releases.'}
       finally{clearTimeout(timer);checking=false;paintUpdate()}
     }
+    // RECOVERY
     function updateCenter(firmware){
       const system=el('section','sl-system-update'),theme=el('section','sl-theme-update');
       const title=(icon,name,version)=>{
@@ -90,11 +91,13 @@ const selahVersion='__SELAH_VERSION__';
         if(notes)line.append(external('Release notes',notes.href));
         system.append(line);
       }
-      theme.append(title('palette','Selah theme','v'+selahVersion),updatePanel(firmware));
+      system.append(prepareButton(firmware));
+      theme.append(title('palette','Selah theme','v'+selahVersion),updatePanel(firmware),healthButton(firmware));
       show('Update center',system,theme,el('small','sl-note','Checking for updates does not install anything.'));
     }
     function initUpdates(row,about,firmware){
       openUpdates=()=>updateCenter(firmware);
+      initRecovery(firmware);
       const center=button('sl-center','Update center',openUpdates);
       center.append(glyph('cloud-download'),el('span','','Updates'));
       about.before(center);
@@ -157,7 +160,19 @@ const selahVersion='__SELAH_VERSION__';
       const valid=()=>filter()?.value===themePackage&&tab()?.classList.contains('cbi-tab');
       const control=()=>valid()&&(upgrade()||view.querySelector('button[data-command="update"]'));
       const enabled=n=>window.L?.hasViewPermission?.()!==false&&!n.matches(':disabled,[disabled],[aria-disabled="true"],.disabled');
-      let shown,started=false,attempted=false;
+      let shown,started=false,attempted=false,verification;
+      async function confirmVersion(request){
+        try{
+          const pkg=(await installedPackages())[themePackage];
+          if(typeof pkg!=='string')return;
+          const release=pkg.replace(/-r\d+$/,'');
+          const next=newerRelease({series:'25.12',version:Number(release.split('.')[0]),release});
+          request.title=next?'Selah v'+next+' installed':'Check the installed version';
+          request.detail=next?'Reload LuCI to use the new theme.':
+            'The router reports '+pkg+'. Refresh the software lists or check installation health.';
+          if(verification===request)sync();
+        }catch{/* Retain the manual check when package access is unavailable. */}
+      }
       function sync(){
         const table=view.querySelector('#packages');
         if(!table||!tab()||!filter()||filter().value!==themePackage){card.hidden=true;return}
@@ -176,6 +191,14 @@ const selahVersion='__SELAH_VERSION__';
           row&&attempted?'Selah is still listed. If APK reported OK without an upgrade, see the feed repair steps in the update guide.':
           row?'Review luci-theme-selah in LuCI. Leave file overwriting off.':
           'No newer Selah package is listed. Refresh the lists, then dismiss the result. For ZIP installs, use the update guide.';
+        if(!done)verification=null;
+        else if(!verification){
+          verification={};
+          confirmVersion(verification);
+        }else if(verification.title){
+          title.textContent=verification.title;
+          detail.textContent=verification.detail;
+        }
         if(!shown||!enabled(shown))detail.textContent='Package controls are unavailable. Check your account permissions.';
         action.hidden=done||!shown||!enabled(shown);
         action.textContent=row?'Upgrade…':'Update lists…';

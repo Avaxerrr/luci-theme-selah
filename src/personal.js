@@ -302,16 +302,7 @@ let refreshDesign=()=>{};
         section('Personalization file',hint('Export the settings shown here, including visible images and display text. Unused backgrounds are excluded. Device labels, router configuration, favorites and update permissions stay out of the file.'),
           action('download','Export preferences',()=>{
             if(draft.loginScene==='image'&&!draft.loginWall){error.textContent='Choose a login image before exporting.';return}
-            // Only include artwork used by the selected design. Drop dormant uploads from the file.
-            const portable={...draft};
-            if(draft.backdrop!=='image'||draft.hidden.includes('hero'))portable.wall='';
-            if(!portable.wall&&portable.backdrop==='image')portable.backdrop='plain';
-            if(draft.loginLayout==='minimal'||draft.loginScene!=='image')portable.loginWall='';
-            if(!portable.loginWall&&portable.loginScene==='image')portable.loginScene='auto';
-            const data=JSON.stringify({format:'selah-style-1',preferences:portable},null,2);
-            const a=el('a');a.download='selah-preferences.json';
-            a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
-            a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+            exportDesign(draft);
           }));
         section('Restore a saved look',hint('Import a Selah JSON file to preview it. Select Save changes to keep it.'),
           upload('Import preferences','.json,application/json',async file=>{
@@ -403,4 +394,17 @@ let refreshDesign=()=>{};
         first?.focus({preventScroll:true});
         first?.scrollIntoView({block:'center'});
       }
+    }
+
+    function exportDesign(draft){
+      // Only include artwork used by the selected design. Drop dormant uploads from the file.
+      const portable={...draft};
+      if(draft.backdrop!=='image'||draft.hidden.includes('hero'))portable.wall='';
+      if(!portable.wall&&portable.backdrop==='image')portable.backdrop='plain';
+      if(draft.loginLayout==='minimal'||draft.loginScene!=='image')portable.loginWall='';
+      if(!portable.loginWall&&portable.loginScene==='image')portable.loginScene='auto';
+      const data=JSON.stringify({format:'selah-style-1',preferences:portable},null,2);
+      const a=el('a');a.download='selah-preferences.json';
+      a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
     }

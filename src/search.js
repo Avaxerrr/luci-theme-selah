@@ -430,6 +430,10 @@
           }
           if(openUpdates&&/^(?:(?:software |system |selah |theme )?updates?|update (?:selah|theme)|update cent(?:er|re)|check updates|upgrades?)$/.test(query))
             special('Update center','OpenWrt & Selah',openUpdates,'System actions');
+          if(openUpdates&&/\b(recovery?|repair|prepare)\b/.test(query))
+            special('Upgrade & recovery','Selah › Update center',()=>prepareUpgrade(currentFirmware),'System actions');
+          if(openUpdates&&/\b(installation health|check installation|signing key|update feed)\b/.test(query))
+            special('Installation health','Selah › Update center',()=>installationHealth(currentFirmware),'System actions');
           const typed=q.value.trim().toLowerCase(),hex=typed.replace(/[:.\s-]/g,'');
           const hits=devices.filter(d=>d.names.some(n=>n&&n.toLowerCase().includes(typed))||
             (/^[\da-f]{4,12}$/.test(hex)&&d.mac.replaceAll(':','').toLowerCase().includes(hex)));

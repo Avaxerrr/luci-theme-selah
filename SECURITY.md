@@ -16,6 +16,12 @@ The browser checks a fixed public JSON URL manually or, with consent, when a pag
 
 Package and index signatures are verified with APK. A key in the system keyring can authenticate other software too. Prefer temporary verification if you do not want continuing trust. Confirm the key fingerprint through a trusted channel before installation. Never disable signature checking for a downloaded release. A valid signature proves origin under that key and cannot guarantee safe code or freshness.
 
+## Installation checks and recovery
+
+The on-demand browser check queries LuCI's package list and reads only the Selah feed and public key through the existing file API when permitted. It compares the loaded CSS revision to the interface version. These local indicators cannot authenticate a compromised router.
+
+Use the recovery utility from a trusted release ZIP. Inspect the scripts before use. The APK and index are signed. The ZIP, scripts and file manifest are not individually signed. Hash checks detect mismatches with the selected kit. Verify the SSH host key separately and keep the release ZIP on a trusted computer. The tool transfers files to a temporary directory over SSH, checks APK signatures and requests confirmation before installation. An interrupted connection can leave public release files in the router's temporary storage until reboot. Feed installation grants lasting system-wide trust. One-time installation does not revoke any prior trust.
+
 ## Release integrity
 
 Official releases include a signed APK and a signed package index. The signing key is isolated from ordinary builds and pull requests. Releases require automated checks and approval. Local builds are unsigned.

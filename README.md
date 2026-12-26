@@ -116,6 +116,30 @@ Press Escape to close an enlarged preview and keep your draft. Reset one section
 
 **Can I go back to the stock theme?** Yes. Select Bootstrap under **Language and Style**, save and refresh. You can leave Selah installed or remove it using the steps below.
 
+## Firmware upgrades
+
+Open **Updates → Prepare for upgrade**. Save the matching release ZIP and export your design. Download a separate OpenWrt configuration backup, confirm you can connect over SSH and switch to Bootstrap under **System → System → Language and Style**.
+
+If the image builder reports a missing `luci-theme-selah`, turn on **Advanced mode** in Attended Sysupgrade and remove only that package from the image request. Keep `luci-theme-bootstrap`. For compatible upgrades, keep your settings. The restored settings can list Selah in the theme menu even when the APK is missing.
+
+### Restore from your computer
+
+1. After reboot, confirm OpenWrt 25.12 and Bootstrap work. Get the matching **Selah release ZIP** from [Releases](https://github.com/Avaxerrr/luci-theme-selah/releases) and extract it. Verify its source, compare the public key fingerprint with a trusted copy and review both scripts before use.
+2. Use Python 3.10+ and OpenSSH. Confirm the router's SSH host key through a trusted channel and connect once with SSH. The utility stops on an unknown or changed host key. It never saves a password.
+3. Open a terminal in the extracted folder. Replace `ROUTER` with the router's IPv4 address or hostname. Pick **one** command. On Windows you can use `py` in place of `python3`.
+
+| Goal | Command |
+|---|---|
+| Compare installed files with this release, read-only | `python3 recover.py ROUTER --check` |
+| Restore Selah and select it, using temporary signing trust | `python3 recover.py ROUTER --once --activate` |
+| Restore Selah, select it and trust the feed key system-wide | `python3 recover.py ROUTER --feed --activate` |
+
+Omit `--activate` to keep your current theme. Use `--port NUMBER` for a custom SSH port. Restoration opens two SSH connections. Review the package simulation and type `yes` only if the changes are expected. The tool checks the installed files before selecting Selah. Reload LuCI, then import your exported design under **Personalize → Files** if needed.
+
+**Check installation** in the Update center reads local status on demand. An unavailable value can mean your LuCI account lacks access. A one-time install can have no feed or key. Use the matching ZIP's `--check` for the full theme file comparison. A matching feed address alone does not prove connectivity.
+
+**If the same version is damaged**, APK may skip reinstalling it. Keep a trusted ZIP ready, select Bootstrap, save and confirm the login page works. Remove only `luci-theme-selah` through Software, then run the appropriate restore command above. Stop if removal would affect other packages. The recovery utility never removes packages or flashes firmware.
+
 ## Recovery and removal
 
 <details>

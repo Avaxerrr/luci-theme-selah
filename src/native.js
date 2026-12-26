@@ -73,6 +73,10 @@
       ];
       function explain(node){
         if(!node.matches('.alert-message.error,.alert-message.danger,.alert-message.warning,.alert-message.alert-danger')||node.querySelector('.sl-error-help'))return;
+        if(/(?:missing|no such package|unable to select packages)/i.test(clean(node))&&clean(node).includes(themePackage)){
+          node.append(el('div','sl-error-help','The builder cannot include Selah. In Attended Sysupgrade, enable Advanced mode and remove only luci-theme-selah from the image request. Keep Bootstrap.'));
+          return;
+        }
         const match=explanations.find(([pattern])=>pattern.test(clean(node)));
         const content=node.querySelector(':scope > div:first-child:has(+ div .btn)')||node;
         if(match)content.append(el('div','sl-error-help',match[1]));

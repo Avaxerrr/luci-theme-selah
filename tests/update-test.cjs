@@ -69,6 +69,38 @@ const assert=require('node:assert/strict')
     await page.setViewportSize({width,height:844})
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
+  // Health checks run only on demand, reuse LuCI permissions and never execute commands.
+  await page.evaluate(key=>{
+    window.healthCalls=[]
+    window.L={require:async name=>{
+      if(name==='rpc')return {declare:spec=>async all=>{
+        healthCalls.push([spec.object,spec.method,all])
+        return {packages:{'luci-theme-bootstrap':'26','luci-theme-selah':document.querySelector('.sl-build b').innerText.slice(7)+'-r1'}}
+      }}
+      if(name==='fs')return {read:async file=>{
+        healthCalls.push(file)
+        if(window.restricted)throw Error('denied')
+        if(file.endsWith('.pem'))return key
+        return window.changed?'other':'https://avaxerrr.github.io/luci-theme-selah/apk/packages.adb\n'
+      }}
+    }}
+  },fs.readFileSync('keys/selah.pub.pem','utf8'))
+  await page.click('.sl-center')
+  assert.deepEqual(await page.evaluate(()=>healthCalls),[])
+  await page.getByRole('button',{name:'Check installation'}).click()
+  await page.waitForSelector('.sr-health .sr-action')
+  assert.deepEqual(await page.evaluate(()=>healthCalls),[
+    ['rpc-sys','packagelist',true],'/etc/apk/repositories.d/selah.list','/etc/apk/keys/selah.pub.pem'])
+  assert.equal(await page.locator('.sr-health dd[data-state=ok]').count(),6)
+  if(process.env.SELAH_AUDIT)await page.screenshot({path:'tools/Health.png'})
+  await page.evaluate(()=>window.changed=true)
+  await page.click('.sr-health button')
+  await page.getByText('Different',{exact:true}).waitFor()
+  await page.evaluate(()=>window.restricted=true)
+  await page.click('.sr-health button')
+  await page.waitForSelector('.sr-health button')
+  assert.equal(await page.locator('.sr-health dd').filter({hasText:'Unavailable'}).count(),2)
+  await page.keyboard.press('Escape')
   await page.goto(path+'#selah-review')
   await page.evaluate(()=>{
     // A LuCI software view with a stale list, another package and no write actions.
@@ -89,11 +121,13 @@ const assert=require('node:assert/strict')
   await action.click()
   assert.equal(await action.innerText(),'Upgrade…')
   assert.deepEqual(await page.evaluate(()=>calls),['refresh'])
+  await page.evaluate(()=>{window.L={require:async()=>({declare:()=>async()=>({packages:{'luci-theme-selah':'999-r1'}})})}})
   await action.click()
   assert.deepEqual(await page.evaluate(()=>calls),['refresh','luci-theme-selah'])
   assert(!await page.isVisible('.sl-reload'))
   await page.evaluate(()=>document.querySelector('#packages [data-package="luci-theme-selah"]').closest('tr').remove())
   await page.locator('.sl-reload').waitFor()
+  await page.getByText('Selah v999 installed',{exact:true}).waitFor()
   await page.fill('input[name="filter"]','other')
   assert(!await page.isVisible('.sl-package-review'))
   assert.deepEqual(bad,[])

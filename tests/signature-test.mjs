@@ -2,6 +2,7 @@
 import {generateKeyPairSync} from 'node:crypto'
 import {createKernel} from 'unkernel'
 import fs from 'node:fs'
+import {testKit} from './kit-test.mjs'
 const vm=await createKernel({})
 const {privateKey,publicKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'})
 async function run(command,input){
@@ -42,4 +43,5 @@ try{
     ./apk --root /tmp/root --no-network list --installed luci-theme-selah | grep -F '${apk.slice(0,-4)} '
     echo 'Feed upgrade from a formerly checksum-pinned install passed.'
   `))
+  await testKit(run,apk)
 }finally{await vm.stop()}
