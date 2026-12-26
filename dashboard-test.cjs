@@ -73,6 +73,13 @@ const assert=require('node:assert/strict')
  console.log('Four responsive panels, search, station drill-down, filters, keyboard graph and stock navigation passed')
  // Remove chart fixtures and simulate successive native status updates.
  const markup=fs.readFileSync('dist/Selah.html','utf8')
+ const hosted=await browser.newPage()
+ await hosted.route('**/*',route=>route.request().url()==='https://demo.test/'?
+    route.fulfill({contentType:'text/html; charset=utf-8',body:markup}):route.abort())
+ await hosted.goto('https://demo.test/')
+ await hosted.waitForSelector('.sd-plot',{timeout:3500})
+ assert(await hosted.getByRole('button',{name:'Pause chart'}).isEnabled())
+ await hosted.close()
  const live=markup.replace('window.selahSeries=Array.from','window.unused=Array.from')
  const test=await browser.newPage({offline:true})
  test.setDefaultTimeout(2600)

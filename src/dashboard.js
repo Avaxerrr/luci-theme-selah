@@ -1,6 +1,6 @@
     (function dashboard(){
   if(!view||!overview)return;
-  const demo=location.protocol==='file:'&&window.selahSeries;
+  const demo=!source&&Array.isArray(window.selahSeries)&&window.selahSeries;
   const byId=id=>items.find(i=>i.id===id);
   const onHome=()=>current()===overview||current()?.virtual;
   const panel=el('div','sd'),switcher=el('div','sd-switch'),jump=el('div','sd-jump');
