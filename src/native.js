@@ -18,25 +18,48 @@
         const update=first?.querySelector('a[href$="/admin/system/attendedsysupgrade"]');
         const cells=table?.rows[1]?.cells;
         if(!heading||clean(heading)!==tr('New Firmware Available')||!cells||cells.length!==3||!update)return;
-        const details=el('details','sl-up-details');
-        const summary=el('summary','sl-up-title');
+        const notes=first.querySelector('a[href^="https://openwrt.org/releases/"]');
+        const title=el('a','sl-up-link');
+        title.href=update.getAttribute('href');
         const desc=el('span','sl-up-desc');
-        const text=el('span','sl-up-version',' OpenWrt '+clean(cells[1])+' → '+clean(cells[2])+' ');
-        desc.append(el('strong','',clean(heading)),text);
-        const toggle=el('span','sl-up-toggle','View details');
-        summary.append(glyph('cloud-download'),desc,toggle,glyph('chevron-right'));
-        details.append(summary);
+        desc.append(el('strong','',clean(heading)),el('span','sl-up-version','OpenWrt '+clean(cells[1])+' → '+clean(cells[2])));
+        title.append(glyph('cloud-download'),desc);
+        title.title=clean(update);
         const content=el('div','sl-up-content');
-        // Preserve the native links, alert preference control, timer and Dismiss handler.
-        for(const node of [...first.childNodes])if(node!==heading)content.append(node);
-        details.append(content);
-        details.addEventListener('toggle',()=>toggle.textContent=details.open?'Hide details':'View details');
-        first.append(details);heading.hidden=true;
+        content.hidden=true;
+        const toggle=el('button','sl-up-title');
+        toggle.type='button';
+        toggle.setAttribute('aria-expanded','false');
+        const caption=el('span','','View details');
+        toggle.append(caption,glyph('chevron-right'));
+        toggle.onclick=()=>{
+          content.hidden=!content.hidden;
+          toggle.setAttribute('aria-expanded',String(!content.hidden));
+          caption.textContent=content.hidden?'View details':'Hide details';
+        };
+        // Reuse LuCI's destinations and native controls, including the timed dismissal.
+        const links=update.parentElement;
+        const plainLinks=links.tagName==='P'&&[...links.children].every(n=>n===update||n===notes);
+        update.title=clean(update);
+        update.classList.add('sl-up-review');
+        update.replaceChildren(el('span','','Review firmware update'),glyph('arrow-right'));
+        if(notes){
+          notes.classList.add('sl-up-notes');
+          notes.textContent=tr('Release notes');
+        }
+        if(plainLinks)links.remove();
+        for(const node of [...first.childNodes])if(node!==heading&&node!==update&&node!==notes)content.append(node);
+        table.after(el('p','sl-up-hint','Before upgrading, switch to Bootstrap and keep the signed Selah ZIP. You may need to reinstall the theme afterward.'));
+        heading.hidden=true;
+        first.append(title,update);
+        if(notes)first.append(notes);
+        first.append(toggle,content);
         const preference=content.querySelector(':scope > div.btn');
         if(preference&&!preference.hasAttribute('tabindex')){
           preference.tabIndex=0;preference.setAttribute('role','button');
           preference.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)preference.click()}});
         }
+        if(msg.style.display==='flex')msg.style.removeProperty('display');
         msg.classList.add('sl-upgrade');
       }
       function notices(){

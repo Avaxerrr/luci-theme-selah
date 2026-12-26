@@ -26,18 +26,24 @@
       try{sessionStorage.setItem(recentKey,JSON.stringify(visited))}catch{}
       const detailed=overview&&active===overview&&subpage()==='detail';
       if(active===overview&&!detailed)return;
-      const crumb=(name,item)=>{
-        if(trail.childNodes.length)trail.append(glyph('chevron-right'));
-        const node=el(item?'a':'span','',name);
-        if(item)node.href=item.a.getAttribute('href');
-        trail.append(node);
+      const crumb=(name,href,home=false)=>{
+        const node=el(href?'a':'span',home?'sl-home':'',name);
+        if(href)node.href=href;
+        if(home)node.prepend(glyph('house'));
+        if(trail.childNodes.length){
+          const step=el('span','sl-step');
+          step.append(glyph('chevron-right'),node);trail.append(step);
+        }else trail.append(node);
+        return node;
       };
-      if(overview)crumb(overview.name,overview);
-      if(!active.virtual&&!detailed&&active.group!==active.name)crumb(active.group);
+      if(overview)crumb('Home',subURL('home'),true);
       const tab=children.find(c=>c.id===active.id&&route(c.a).replaceAll('/','-')===body.dataset.page);
-      if(tab&&tab.name!==active.name)crumb(active.name,active);
-      crumb(detailed?'Detailed view':tab?.name||active.name);
-      trail.lastChild.setAttribute('aria-current','page');
+      // An Overview tab is the section's landing page, not a second destination.
+      const nested=tab&&tab.name!==active.name&&!route(tab.a).endsWith('/overview');
+      const leaf=detailed?'Detailed view':nested?tab.name:active.name;
+      if(!active.virtual&&!detailed&&active.group!==active.name&&active.group!==leaf)crumb(active.group);
+      if(nested)crumb(active.name,active.a.getAttribute('href'));
+      crumb(leaf).setAttribute('aria-current','page');
     }
     const tips={
       'network/wireless':{

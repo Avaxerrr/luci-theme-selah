@@ -13,10 +13,51 @@ const assert=require('node:assert/strict')
   await p.waitForSelector('.sd-hero')
   assert(await p.isHidden('.sample-title'))
   assert(await p.isHidden('.sl-up-content'))
-  await p.click('.sl-up-title')
+  const banner=p.locator('.sl-upgrade')
+  const review=banner.getByRole('link',{name:'Review firmware update'})
+  const notes=banner.getByRole('link',{name:'Release notes'})
+  assert.equal(await review.getAttribute('href'),'#/admin/system/attendedsysupgrade')
+  assert.equal(await notes.getAttribute('href'),'https://openwrt.org/releases/25.12/notes-25.12.7')
+  const disclosure=banner.getByRole('button',{name:'View details'})
+  await disclosure.press('Enter')
   assert(await p.isVisible('.sl-up-content table'))
-  await p.click('.sl-up-title')
-  await p.click('.sample-notice button')
+  assert.equal(await p.getAttribute('.sl-up-title','aria-expanded'),'true')
+  for(const width of [320,375,390,520,610,611,760,999,1000,1024,1200,1201,1360,1920]){
+    await p.setViewportSize({width,height:820})
+    const fits=await banner.evaluate(b=>{
+      const box=b.getBoundingClientRect()
+      const controls=[...b.querySelectorAll('a,button')].map(n=>n.getBoundingClientRect())
+      return b.scrollWidth<=b.clientWidth+1&&box.right<=innerWidth+1&&controls.every((c,i)=>
+        c.width>0&&c.left>=box.left&&c.right<=box.right+1&&controls.slice(i+1).every(r=>
+          c.right<=r.left||c.left>=r.right||c.bottom<=r.top||c.top>=r.bottom))
+    })
+    assert(fits,'Firmware layout at '+width)
+  }
+  await p.locator('.sl-up-title').press('Space')
+  assert(await p.isHidden('.sl-up-content'))
+  const trail=p.locator('.sl-trail')
+  const pathLabels=()=>trail.locator('a, .sl-step > span:not(.sl-icon)').allTextContents()
+  for(const target of ['.sl-up-version','.sl-up-review','.sl-up-link strong']){
+    await p.click(target)
+    await p.waitForSelector('body[data-page="admin-system-attendedsysupgrade-overview"]')
+    assert.deepEqual(await pathLabels(),['Home','System','Attended Sysupgrade'])
+    assert.equal(await trail.locator('[aria-current=page]').innerText(),'Attended Sysupgrade')
+    await p.evaluate(()=>location.hash='/admin/system/attendedsysupgrade/configuration')
+    await p.waitForSelector('body[data-page$="-configuration"]')
+    assert.deepEqual(await pathLabels(),['Home','System','Attended Sysupgrade','Configuration'])
+    assert(await trail.evaluate(n=>{
+      const [home,parent]=n.querySelectorAll('a')
+      return getComputedStyle(home).color!==getComputedStyle(parent).color&&
+        getComputedStyle(parent).textDecorationLine==='underline'
+    }))
+    await trail.getByRole('link',{name:'Attended Sysupgrade'}).click()
+    await p.waitForSelector('body[data-page$="-overview"]')
+    await trail.getByRole('link',{name:'Home'}).click()
+    await review.waitFor()
+    assert(await p.isHidden('.sl-trail'))
+    await p.setViewportSize({width:390,height:844})
+  }
+  await p.click('.sample-notice > div:last-child button')
   assert(await p.isHidden('.sample-notice'))
   const poll=p.locator('#indicators [data-indicator]')
   // Exercise Bootstrap's native margins with scrollbars that occupy real space.

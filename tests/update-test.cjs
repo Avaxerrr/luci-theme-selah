@@ -54,7 +54,7 @@ const assert=require('node:assert/strict')
   ]){
     result={version:major,release,series:'25.12'}
     await page.click('.sl-check')
-    await page.getByText(expected).waitFor()
+    await page.locator('.sl-check-result').filter({hasText:expected}).waitFor()
     if(expected.test('is available'))assert((await page.innerText('.sl-check-result')).includes('v'+release+' '))
   }
   await page.uncheck('.sl-check-opt input')

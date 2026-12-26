@@ -132,7 +132,7 @@ function render(){
  if(id==='admin/status/overview'&&!login){
    $('#view').insertAdjacentHTML('beforebegin','<h2 class="sample-title">Status</h2>')
    if(!window.sampleDismissed){
-     $('#maincontent').insertAdjacentHTML('afterbegin','<div class="sample-notice alert-message notice" style="display:flex"><div><h4>New Firmware Available</h4><p>Example firmware notification for the offline preview.</p><table class="table"><tr><th></th><th>Current</th><th>Available</th></tr><tr><td>Firmware Version</td><td>25.12.6</td><td>25.12.7</td></tr><tr><td>Kernel Version</td><td>6.12.112</td><td>6.12.122</td></tr></table><p><a href="#/admin/system/attendedsysupgrade">Attended Sysupgrade</a></p></div><div><button class="btn">Dismiss</button></div></div>')
+     $('#maincontent').insertAdjacentHTML('afterbegin','<div class="sample-notice alert-message notice" style="display:flex"><div><h4>New Firmware Available</h4><p>A new stable version of OpenWrt is available.</p><table class="table"><tr class="tr"><th class="th"></th><th class="th">Current</th><th class="th">Available</th></tr><tr class="tr"><td class="td">Firmware Version</td><td class="td">25.12.6</td><td class="td">25.12.7</td></tr><tr class="tr"><td class="td">Revision</td><td class="td">r33311-981c978eff</td><td class="td">r33553-be3d18fc70</td></tr><tr class="tr"><td class="td">Kernel Version</td><td class="td">6.12.112</td><td class="td">6.12.122</td></tr></table><p><a href="#/admin/system/attendedsysupgrade">Attended Sysupgrade</a> and <a href="https://openwrt.org/releases/25.12/notes-25.12.7">release notes</a></p></div><div><button class="btn">Dismiss</button></div></div>')
      $('.sample-notice button').onclick=()=>{window.sampleDismissed=true;$('.sample-notice').remove()}
    }
  }

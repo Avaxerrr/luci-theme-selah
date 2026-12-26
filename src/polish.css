@@ -8,8 +8,12 @@
 .sl-ready .sl-link.sl-selected{box-shadow:inset 3px 0 var(--green)}
 .sl-trail{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;font:650 12px/1.55 var(--font-sans);color:var(--faint)}
 .sl-trail:empty,.sl-toast[hidden]{display:none}
-.sl-trail a:hover{text-decoration:underline}
-.sl-trail [aria-current]{color:var(--sub)}
+.sl-trail .sl-step,.sl-trail .sl-home{display:inline-flex;gap:6px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.sl-ready .sl-trail a{color:var(--sub);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
+.sl-ready .sl-trail a.sl-home{color:var(--green);text-decoration:none}
+.sl-ready .sl-trail a:hover{text-decoration:underline;text-decoration-color:currentColor}
+.sl-trail [aria-current]{color:var(--ink);font-weight:800}
+.sl-trail .sl-chevron-right{color:var(--faint)}
 .sl-ready .sl-trail .sl-icon{width:13px;height:13px}
 .sl-kicker{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--faint);font-weight:800;padding:10px 10px 5px}
 .sl-toast,body.sl-ready .alert-message{--accent:var(--sl-blue);background:color-mix(in srgb,var(--accent) 6%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 28%,var(--rule));border-inline-start:4px solid var(--accent);color:var(--ink);border-radius:12px;padding:13px 16px;line-height:1.55;box-sizing:border-box}
