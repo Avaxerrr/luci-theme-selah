@@ -3,6 +3,7 @@
 Open **Appearance → Personalize Selah** to preview your own logo, name, subtitle, accent color and router card background. Pick your preferred spacing, motion, landing page and traffic window. Reorder or hide dashboard cards, then export your preferences to use in another browser.
 
 - The router illustration now has a side-mounted left antenna.
+- Live updates now has a full-width pause button and an amber resume state. The horizontal scrollbar is gone.
 - Sidebar rows have breathing room on hover and a dedicated scrollbar gutter.
 - Long firewall rules wrap inside their badges. On phones, matches and actions stack with separate labels.
 - Time sync, SSH key entry, diagnostics and page actions have more space between controls.

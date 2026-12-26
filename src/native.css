@@ -36,11 +36,21 @@ body.sl-ready>footer .sl-build span{margin:0}
 .sl-up-content table.table{table-layout:fixed;width:100%;margin:12px 0 16px}
 .sl-up-content :is(p,.btn){font-size:13px}
 .sl-ready .sl-up-content .btn{margin-top:8px}
-.sl-ready header #indicators:has(>[data-indicator=poll-status]:only-child){border:0;padding:4px 0}
-.sl-ready header #indicators [data-indicator=poll-status]{display:flex;align-items:center;justify-content:center;gap:11px;box-sizing:border-box;width:100%;padding:11px 14px;border:0;border-radius:9px;box-shadow:none;font:700 13px/1.45 var(--font-sans);color:var(--sl-gold);background:transparent;text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer}
-.sl-ready header #indicators [data-indicator=poll-status][data-style=active]{color:var(--green)}
-.sl-ready header #indicators [data-indicator=poll-status]:is(:hover,:focus-visible){background:var(--lite)}
-.sl-ready header #indicators .sl-poll-action{--glyph:url(icons/pause.svg);margin-left:auto;width:16px;height:16px}
+/* Bootstrap adds an inline margin to each status label. Keep this full-width
+   action inside the rail even when scrollbars consume layout space. */
+.sl-ready header #indicators:has(>[data-indicator=poll-status]:only-child){box-sizing:border-box;min-width:0;border:0;padding:10px 0 12px;overflow:visible;max-height:none}
+.sl-ready header #indicators [data-indicator=poll-status]{
+ --poll:var(--sl-gold);display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;
+ width:100%;max-width:100%;min-width:0;margin:0;padding:8px 9px 8px 14px;border:1px solid color-mix(in srgb,var(--poll) 32%,var(--card));
+ border-radius:12px;box-shadow:none;font:730 13px/1.45 var(--font-sans);color:var(--poll);
+ background:color-mix(in srgb,var(--poll) 9%,var(--card));text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer;
+}
+.sl-ready header #indicators [data-indicator=poll-status][data-style=active]{--poll:var(--green)}
+.sl-ready header #indicators [data-indicator=poll-status]:is(:hover,:focus-visible){background:color-mix(in srgb,var(--poll) 16%,var(--card));border-color:var(--poll)}
+.sl-ready header #indicators [data-indicator=poll-status]:focus-visible{outline:2px solid var(--poll);outline-offset:2px}
+.sl-ready header #indicators [data-indicator=poll-status]:active{background:color-mix(in srgb,var(--poll) 22%,var(--card))}
+.sl-ready header #indicators .sl-poll-action{--glyph:url(icons/pause.svg);margin-left:auto;display:grid;place-items:center;mask:none;border-radius:8px;background:var(--poll);width:28px;height:28px;pointer-events:none}
+.sl-ready header #indicators .sl-poll-action:before{content:"";mask:var(--glyph) center/contain no-repeat;width:16px;height:16px;background:var(--card)}
 .sl-ready header #indicators [data-style=inactive] .sl-poll-action{--glyph:url(icons/play.svg)}
 .sl-ready header #indicators [data-indicator=poll-status]:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 @keyframes sl-live{50%{opacity:.48}}
@@ -49,11 +59,13 @@ body.sl-ready>footer .sl-build span{margin:0}
 }
 @media(min-width:1000px){
  .sl-ready.sl-compact header #indicators:has(>[data-indicator=poll-status]:only-child){position:static;padding:8px 0;width:100%;max-width:none;text-align:center}
- .sl-ready.sl-compact header #indicators [data-indicator=poll-status]:only-child{font-size:0;gap:5px;padding:10px 3px}
+ .sl-ready.sl-compact header #indicators [data-indicator=poll-status]:only-child{font-size:0;gap:0;padding:0;width:42px;height:42px;margin-inline:auto;background:var(--poll)}
  .sl-ready.sl-compact header #indicators .sl-poll-action{margin-left:0}
+ .sl-ready.sl-compact header #indicators [data-indicator=poll-status]:only-child:before{display:none}
+ .sl-ready.sl-compact header #indicators [data-indicator=poll-status]:only-child:hover{box-shadow:inset 0 0 0 3px var(--card)}
 }
 @media(max-width:999px){
- .sl-ready header #indicators:has(>[data-indicator=poll-status]:only-child){flex:0 1 auto;width:auto;order:0;margin-left:auto}
+ .sl-ready header #indicators:has(>[data-indicator=poll-status]:only-child){flex:none;width:auto;order:0;margin-left:auto;padding:0}
  .sl-ready header:has(#indicators>[data-indicator=poll-status]:only-child) .sl-out{margin-left:0}
 }
 body.sl-ready #maincontent :is(.btn,.cbi-button,.cbi-dropdown,.ifacebadge,.ifacebox,.zonebadge,.ifacebox-head),body.sl-ready #modal_overlay .modal:not(.login) :is(.btn,.cbi-dropdown,.ifacebadge,.ifacebox,.zonebadge){background-image:none;box-shadow:none;text-shadow:none}
@@ -151,7 +163,7 @@ body.sl-ready #view table.sl-scroll-table,body.sl-ready #view table.cbi-section-
  body.sl-ready>footer{padding:0 16px 20px}
  .sl-ready .sl-build{gap:6px;font-size:11px}
  .sl-ready .sl-about{font-size:12px;padding:0 3px}
- .sl-ready header #indicators [data-indicator=poll-status]{gap:7px;padding:10px 7px;font-size:12px}
+ .sl-ready header #indicators [data-indicator=poll-status]{gap:7px;padding:5px 6px 5px 10px;font-size:12px}
  .sl-ready #maincontent>.sl-upgrade.alert-message{padding:10px;gap:6px}
  .sl-upgrade .sl-up-title{gap:5px;flex-wrap:wrap}
  .sl-up-title .sl-up-desc{flex-direction:column;align-items:start;gap:0}
@@ -171,8 +183,18 @@ body.sl-ready #view table.sl-scroll-table,body.sl-ready #view table.cbi-section-
  .sl-ready .sl-upgrade .sl-up-content .table :is(.td,.th):before{display:none}
  body.sl-ready #view .cbi-page-actions :is(button,.btn){font-size:12px;padding-inline:9px}
 }
+@media(max-width:480px){
+ .sl-ready header #indicators [data-indicator=poll-status]{font-size:0;gap:0;padding:4px;border-radius:11px}
+ .sl-ready header #indicators [data-indicator=poll-status]:before{display:none}
+ .sl-ready header #indicators .sl-poll-action{margin:0}
+}
+@media(max-width:365px){
+ body.sl-ready>header:has(#topmenu){padding-inline:8px;gap:6px}
+ body.sl-ready header .sl-out a{padding-inline:8px}
+ body.sl-ready header .sl-out .sl-label{display:none}
+ body.sl-ready header .sl-out .sl-icon{width:19px;height:19px}
+}
 @media(max-width:420px){
- .sl-ready header #indicators [data-indicator=poll-status]{font-size:0;gap:6px;padding-inline:8px}
  .sl-ready .sl-spec{font-size:12px;gap:8px}
 }
 @media(max-width:355px){

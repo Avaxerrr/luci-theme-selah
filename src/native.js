@@ -98,10 +98,12 @@
           poll.firstChild.data=paused?'Paused':'Live updates';
           label(poll,paused?'Resume live updates':'Pause live updates');
           poll.setAttribute('role','button');poll.tabIndex=0;
-          if(!bound.has(poll)){
-            bound.add(poll);
+          if(!poll.querySelector('.sl-poll-action')){
             const icon=el('span','sl-icon sl-poll-action');
             icon.setAttribute('aria-hidden','true');poll.append(icon);
+          }
+          if(!bound.has(poll)){
+            bound.add(poll);
             poll.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)poll.click()}});
           }
         };

@@ -3,7 +3,7 @@ const {pathToFileURL}=require('node:url')
 const path=require('node:path')
 const assert=require('node:assert/strict')
 ;(async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true})
+ const browser=await chromium.launch({channel:'chrome',headless:true,ignoreDefaultArgs:['--hide-scrollbars']})
  try{
   const p=await browser.newPage({offline:true,viewport:{width:390,height:844}})
   p.setDefaultTimeout(3000)
@@ -19,7 +19,27 @@ const assert=require('node:assert/strict')
   await p.click('.sample-notice button')
   assert(await p.isHidden('.sample-notice'))
   const poll=p.locator('#indicators [data-indicator]')
+  // Exercise Bootstrap's native margins with scrollbars that occupy real space.
+  const pollFits=async()=>{
+    const layout=await poll.evaluate(x=>{
+      const n=x.parentElement,h=x.closest('header'),r=x.getBoundingClientRect(),box=n.getBoundingClientRect()
+      return [n.scrollWidth<=n.clientWidth,n.scrollHeight<=n.clientHeight,
+        r.left>=box.left-1&&r.right<=box.right+1,r.height>=36,
+        innerWidth>=1000||h.offsetHeight<80,x.querySelectorAll('.sl-poll-action').length===1]
+    })
+    assert(layout.every(Boolean),'Polling control at '+p.viewportSize().width+' '+layout)
+  }
+  for(const width of [320,365,366,390,480,481,550,850,999,1000,1280,1920]){
+    await p.setViewportSize({width,height:760})
+    await pollFits()
+  }
+  await p.click('.sl-fold');await pollFits();await p.click('.sl-fold')
+  const tint=()=>poll.evaluate(el=>getComputedStyle(el).backgroundColor)
+  const live=await tint()
   await poll.press('Space')
+  await pollFits()
+  assert.notEqual(await tint(),live)
+  await p.setViewportSize({width:390,height:844})
   assert.equal(await poll.textContent(),'Paused')
   await poll.press('Enter')
   assert.equal(await poll.textContent(),'Live updates')
