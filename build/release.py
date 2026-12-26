@@ -14,7 +14,8 @@ with tarfile.open('tools/files.tar') as t:
  assert script in Path('dist/Selah.html').read_bytes()
 folder=Path('dist')
 version=Path('VERSION').read_text().strip()
-assert len(list(folder.glob('*.apk')))==1
+revision=10 if version=='1' else 1
+assert list(folder.glob('*.apk'))==[folder/f'luci-theme-selah-{version}-r{revision}.apk']
 files=sorted(p for p in folder.iterdir() if p.name!='SHA256SUMS.txt')
 (folder/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in files))
 with ZipFile(f'Selah-v{version}.zip','w',compression=ZIP_DEFLATED) as z:

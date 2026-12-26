@@ -3,8 +3,8 @@ import shutil, json, re, tarfile, io, base64
 from collections import OrderedDict
 fixtures=Path('tests/fixtures')
 version=Path('VERSION').read_text().strip()
-assert re.fullmatch('[1-9][0-9]{0,5}',version)
-revision=version+'00'
+assert re.fullmatch(r'[1-9][0-9]{0,5}(?:\.(?:0|[1-9][0-9]{0,5})){0,2}',version)
+revision=version.replace('.', '-')
 Path('tools').mkdir(exist_ok=True)
 if Path('staging').exists(): shutil.rmtree('staging')
 media=Path('staging/www/luci-static/selah')

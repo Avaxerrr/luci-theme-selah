@@ -165,5 +165,15 @@ for(const [path,title] of Object.entries(demoTitles)){
  node.title=title
 }
 window.L={url:(...parts)=>'#/'+parts.join('/'),require:async()=>({menu:{load:async()=>tree,getChildren:n=>Object.values(n.children)}})}
-</script><script>'''+versioned(Path('preview/sample.js'))+'''</script><script>'''+script+'''</script></body></html>'''
+</script><script>'''+versioned(Path('preview/sample.js'))+'''</script><script>'''+script+'''</script><script>
+function openPersonalization(){
+ if(location.hash!=='#personalize')return
+ const btn=document.querySelector('.sp-direct')
+ if(!btn)return
+ history.replaceState(null,'','#/admin/status/overview?selah=home')
+ btn.click()
+}
+window.addEventListener('hashchange',openPersonalization)
+openPersonalization()
+</script></body></html>'''
 write(out/'Selah.html',html+'\n<!-- OpenWrt LuCI Bootstrap CSS, Apache-2.0 · see NOTICE.txt -->')

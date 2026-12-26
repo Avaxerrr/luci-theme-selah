@@ -1,4 +1,18 @@
-const selahVersion=Number('__SELAH_VERSION__');
+const selahVersion='__SELAH_VERSION__';
+    // v1 reads only the numeric major. Newer clients compare each component.
+    function newerRelease(data){
+      const major=data.version;
+      if(!Number.isSafeInteger(major)||major<1||major>999999||data.series!=='25.12')throw Error();
+      const release=data.release===undefined?String(major):data.release;
+      if(typeof release!=='string'||!/^[1-9][0-9]{0,5}(?:\.(?:0|[1-9][0-9]{0,5})){0,2}$/.test(release))throw Error();
+      const next=release.split('.').map(Number),current=selahVersion.split('.').map(Number);
+      if(next[0]!==major)throw Error();
+      for(let i=0;i<3;i++){
+        const delta=(next[i]||0)-(current[i]||0);
+        if(delta)return delta>0?release:null;
+      }
+      return null;
+    }
     const repository='https://github.com/Avaxerrr/luci-theme-selah';
     const manifest='https://avaxerrr.github.io/luci-theme-selah/latest.json';
     const external=(name,url)=>{
@@ -35,11 +49,11 @@ const selahVersion=Number('__SELAH_VERSION__');
         const r=await fetch(manifest,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',signal:controller.signal});
         if(!r.ok||Number(r.headers.get('content-length'))>1024)throw Error();
         const data=await r.json();
-        if(!Number.isSafeInteger(data.version)||data.version<1||data.version>999999||data.series!=='25.12')throw Error();
+        const newer=newerRelease(data);
         if(!/^25\.12(?:\.|$)/.test(firmware))message='Compatibility unconfirmed. Review the release notes before installing.';
-        else if(data.version>selahVersion){
+        else if(newer){
           available=true;
-          message='Selah v'+data.version+' is available. Refresh the software lists and review luci-theme-selah before upgrading.';
+          message='Selah v'+newer+' is available. Refresh the software lists and review luci-theme-selah before upgrading.';
         }else message='No newer release found for OpenWrt 25.12.';
       }catch{message='Could not check for updates. Try again or view releases.'}
       finally{clearTimeout(timer);checking=false;paintUpdate()}

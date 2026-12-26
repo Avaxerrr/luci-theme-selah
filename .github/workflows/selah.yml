@@ -95,7 +95,7 @@ jobs:
         run: |
           set -euo pipefail
           v=$(cat VERSION)
-          [[ $v =~ ^[1-9][0-9]{0,5}$ ]]
+          [[ $v =~ ^[1-9][0-9]{0,5}([.](0|[1-9][0-9]{0,5})){0,2}$ ]]
           rev=1
           if [ "$v" = 1 ]; then rev=10; fi
           pkg="luci-theme-selah-$v-r$rev.apk"
@@ -130,7 +130,7 @@ jobs:
           cp dist/NOTICE.txt keys/selah.pub.pem site/
           cp keys/selah.pub.pem CHANGELOG.md dist/
           cp dist/"$PKG" dist/packages.adb site/apk/
-          printf '{"version":%s,"series":"25.12"}\n' "$V" > site/latest.json
+          printf '{"version":%s,"release":"%s","series":"25.12"}\n' "${V%%.*}" "$V" > site/latest.json
           (cd dist && rm SHA256SUMS.txt && sha256sum * > SHA256SUMS.txt && zip -q "../public/Selah-v$V.zip" *)
           cp dist/"$PKG" keys/selah.pub.pem dist/packages.adb site/latest.json public/
           (cd public && sha256sum * > SHA256SUMS.txt)
@@ -165,7 +165,7 @@ jobs:
         run: |
           set -euo pipefail
           v=$(cat VERSION)
-          [[ $v =~ ^[1-9][0-9]{0,5}$ ]]
+          [[ $v =~ ^[1-9][0-9]{0,5}([.](0|[1-9][0-9]{0,5})){0,2}$ ]]
           (cd public && sha256sum -c SHA256SUMS.txt)
           gh release create "v$v" public/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Selah v$v" --notes-file CHANGELOG.md
 

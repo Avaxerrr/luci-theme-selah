@@ -10,7 +10,7 @@ See the WAN connection, live throughput and wireless clients together. Choose Ba
 
 ## Personalization
 
-Open **Appearance → Personalize Selah**. Preview your changes, then choose **Save changes** to keep them or **Cancel** to discard them.
+Select **Personalize** beside **Search settings** on wide screens, or search for **Customize** with Ctrl+K. You can also open the sun, moon or monitor icon and choose **Personalize Selah**. Preview your changes, then choose **Save changes** to keep them or **Cancel** to discard them.
 
 - **Style** lets you select light, dark or system mode, six accent presets or a custom color, compact or comfortable spacing, and reduced motion.
 - **Brand** changes the sidebar name, subtitle and logo. Choose waves, a plain background or your own image for the router card. Use a PNG, JPEG or WebP up to 3 MB. The router hostname and project credits stay intact.
@@ -38,7 +38,7 @@ Public key file SHA-256
 
 ## Updates
 
-Open **About → Check for updates** or optionally enable daily checks in that browser. The check sends a request to GitHub Pages on page load when due. It does not install software. See [Security](SECURITY.md) for details.
+The original v1 checker only detects major upgrades. For the first move to v1.1, use the package list or GitHub Releases. From v1.1 onward, open **About → Check for updates** or optionally enable daily checks in that browser. The check sends a request to GitHub Pages on page load when due. It does not install software. See [Security](SECURITY.md) for details.
 
 With the feed enabled, open **System → Software**, update the package lists and review the upgrade for `luci-theme-selah` only. With temporary trust, repeat the standalone installation from the new release. Firmware upgrades are separate. Switch to Bootstrap before a firmware upgrade and check compatibility before reinstalling.
 
@@ -69,7 +69,7 @@ npm test
 python build/release.py
 ```
 
-Local output is unsigned. The tests use disposable keys and simulated data. The protected GitHub Actions release job produces signed downloads. Bump `VERSION` by one for each public release, update the changelog and dispatch **Selah** on main with publishing enabled. Review the candidate before approving the release environment. Public releases use v1, v2, v3 and so on. APK uses 1-r10 to supersede development builds, then 2-r1, 3-r1 and so on.
+Local output is unsigned. The tests use disposable keys and simulated data. The protected GitHub Actions release job produces signed downloads. Set `VERSION` without the v prefix for each public release, update the changelog and dispatch **Selah** on main with publishing enabled. Review the candidate before approving the release environment. Use minor releases for compatible features (v1.1), patch releases for fixes (v1.1.1) and major releases for breaking changes (v2). The initial v1 package was 1-r10. Later versions start at revision 1, such as 1.1-r1.
 
 ## Credits
 

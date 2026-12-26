@@ -187,7 +187,9 @@
     });
     const toolbar=el('div','sl-bar');
     const actions=el('div','sl-tools');
-    actions.append(find,colors);
+    const personalize=button('sp-direct','Personalize Selah',customize);
+    personalize.append(glyph('palette'),el('span','','Personalize'));
+    actions.append(find,personalize,colors);
     toolbar.append(title,star,hint,actions);
     const dlg=el('dialog','sl-dialog');
     dlg.setAttribute('aria-labelledby','sl-dialog-title');
@@ -261,6 +263,13 @@
       function draw(){
         list.replaceChildren();pos=-1;q.removeAttribute('aria-activedescendant');
         const words=q.value.trim().toLowerCase().split(/\s+/);
+        const designTerms='personalize personalisation personalization personalise selah customize customization customise customisation theme appearance design brand branding name sidebar logo image wallpaper background colour color colors colours accent palette style dark light mode spacing compact motion dashboard layout cards landing preferences settings';
+        if(q.value.trim()&&words.every(w=>designTerms.includes(w))){
+          const a=el('a','sl-link sp-result');a.href='#';
+          a.append(el('span','sl-label','Personalize Selah'),el('small','','Appearance'));
+          a.onclick=e=>{e.preventDefault();customize()};
+          list.append(a);
+        }
         const candidates=[...items,...children];
         const matches=candidates.filter(v=>words.every(w=>(v.name+' '+v.group+' '+(v.child?'':extras[v.id]||'')).toLowerCase().includes(w)));
         matches.sort((a,b)=>Number(b.name.toLowerCase().includes(words.join(' ')))-Number(a.name.toLowerCase().includes(words.join(' '))));

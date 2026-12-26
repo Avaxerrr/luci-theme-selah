@@ -12,13 +12,14 @@ try {
    if(file.endsWith('.sh'))bytes=Buffer.from(bytes.toString().replaceAll('\r',''))
    await run('cat > /tmp/'+path,bytes)
  }
- const major=fs.readFileSync('VERSION','utf8').trim()
- if(!/^[1-9][0-9]{0,5}$/.test(major))throw Error("Invalid release")
- const version=major+(major==='1'?'-r10':'-r1')
+ const release=fs.readFileSync('VERSION','utf8').trim()
+ if(!/^[1-9][0-9]{0,5}(?:\.(?:0|[1-9][0-9]{0,5})){0,2}$/.test(release))throw Error("Invalid release")
+ const version=release+(release==='1'?'-r10':'-r1')
  const name='luci-theme-selah-'+version+'.apk'
  console.log(await run(`
  cd /tmp
  chmod 755 apk register unregister
+ if [ "${release}" != 1 ]; then test "$(./apk version -t 1-r10 '${version}')" = '<'; fi
  mkdir root
  tar xf files.tar -C root
  ./apk mkpkg -F root -I name:luci-theme-selah -I version:${version} -I arch:noarch -I "description:Selah theme and navigation for LuCI" -I "depends:luci-theme-bootstrap" -I "license:Apache-2.0 AND OFL-1.1 AND ISC AND MIT" --script post-install:register --script post-upgrade:register --script pre-deinstall:unregister -o ${name}

@@ -41,6 +41,21 @@ const assert=require('node:assert/strict')
   await page.click('.sl-about')
   assert.equal(count,3)
   assert(await page.isChecked('.sl-check-opt input'))
+  const local=fs.readFileSync('VERSION','utf8').trim()
+  const [major,minor=0,patch=0]=local.split('.').map(Number)
+  assert.equal(await page.innerText('.sl-about-logo + b'),'Selah v'+local)
+  for(const [release,expected] of [
+    [local,/No newer/],
+    [[major,minor,patch+1].join('.'),/is available/],
+    [[major,minor+10].join('.'),/is available/],
+    ['1.01',/Could not check/],['1.2.3.4',/Could not check/],
+    [String(major+1),/Could not check/]
+  ]){
+    result={version:major,release,series:'25.12'}
+    await page.click('.sl-check')
+    await page.getByText(expected).waitFor()
+    if(expected.test('is available'))assert((await page.innerText('.sl-check-result')).includes('v'+release+' '))
+  }
   await page.uncheck('.sl-check-opt input')
   await page.keyboard.press('Escape')
   for(const width of [320,390,420,560,1050,1440]){

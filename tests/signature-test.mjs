@@ -11,7 +11,7 @@ async function run(command,input){
 }
 try{
   const apk=fs.readdirSync('dist').find(f=>f.endsWith('.apk'))
-  if(!/^luci-theme-selah-\d+-r\d+\.apk$/.test(apk))throw Error('Bad apk name')
+  if(!/^luci-theme-selah-\d+(?:\.\d+){0,2}-r\d+\.apk$/.test(apk))throw Error('Bad apk name')
   await run('mkdir -p /tmp/keys; cat >/tmp/apk; chmod 755 /tmp/apk',fs.readFileSync('tools/sbin/apk.static'))
   await run('cat >/tmp/test.pem',privateKey.export({format:'pem',type:'pkcs8'}))
   await run('cat >/tmp/keys/test.pub.pem',publicKey.export({format:'pem',type:'spki'}))
