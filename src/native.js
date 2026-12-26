@@ -76,7 +76,7 @@
             licenses.href=source?new URL('LICENSES.txt',source).href:'NOTICE.txt';
             licenses.target='_blank';licenses.rel='noopener noreferrer';
             credits.append(original,el('p','','Bootstrap theme by LuCI contributors. Icons by Lucide and Feather. Manrope by the Manrope Project Authors.'),licenses);
-            show('About Selah',intro,projectLinks(),updatePanel(version[1]),info,credits);
+            show('About Selah',intro,projectLinks(),updatePanel(version[1]),info,tourButton(),credits);
             if(!routerModel&&overview){
               try{
                 const rpc=await window.L.require('rpc');

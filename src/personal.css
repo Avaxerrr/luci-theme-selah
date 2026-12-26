@@ -74,7 +74,7 @@ body.sl-ready .sp-foot .sp-save{background:var(--green);color:var(--card)}
  .sp-opening{max-width:38%;text-align:right;font-size:11px;margin:0}
  .sp-kicker,.sp-mini-grid{display:none}
  html[data-backdrop=image] .sp-stage:has(.sp-tile[data-id=hero]) .sp-opening{display:none}
- html[data-backdrop=image] .sp-stage:has(.sp-tile[data-id=hero]):after{content:"";width:32%;height:39px;border-radius:7px;background:var(--sp-wall) center/cover no-repeat}
+ html[data-backdrop=image] .sp-stage:has(.sp-tile[data-id=hero]):after{content:"";width:32%;height:39px;border-radius:7px;background:var(--sp-wall) var(--sp-position,center)/cover no-repeat}
  .sp-editor{height:clamp(180px,calc(94dvh - 245px),490px);gap:10px}
  .sp-form{padding-right:6px;scrollbar-gutter:auto}
  .sp-foot{gap:3px;padding-top:10px}
@@ -93,7 +93,7 @@ body header a.brand:before,body .modal.login h4:before{background-image:var(--sp
 body.sl-ready .sd-hero:before,.sp-tile[data-id=hero]:before{background:repeating-radial-gradient(ellipse 42% 37% at 78% 75%,transparent 0 19%,color-mix(in srgb,var(--green) 21%,transparent) 19.3% 19.7%,transparent 20% 22%),radial-gradient(ellipse at 88% 115%,color-mix(in srgb,var(--green) 19%,transparent),transparent 70%)}
 .sp-tile[data-id=hero]:before{position:absolute;inset:0;content:"";z-index:-1}
 html[data-backdrop=plain] :is(.sd-hero,.sp-tile):before{display:none}
-html[data-backdrop=image] body.sl-ready :is(.sd-hero,.sp-tile[data-id=hero]):before{background:var(--sp-wall) center/cover no-repeat;mask-image:linear-gradient(105deg,transparent 15%,black 95%);opacity:.48}
+html[data-backdrop=image] body.sl-ready :is(.sd-hero,.sp-tile[data-id=hero]):before{background:var(--sp-wall) var(--sp-position,center)/cover no-repeat;mask-image:linear-gradient(105deg,transparent 15%,black 95%);opacity:.48}
 html[data-density=compact] .sd{gap:12px}
 html[data-density=compact] :is(.sd-card,.sp-tile){padding:12px}
 html[data-density=compact] .sp-mini-grid{gap:5px}

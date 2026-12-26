@@ -17,7 +17,11 @@ let refreshDesign=()=>{};
     }
     function customize(start){
       const snapshot=()=>({...readDesign(prefs.design),mode:prefs.color});
-      let draft=snapshot(),page=start==='Login'?'Login':'Style',busy=false;
+      const initial=snapshot();
+      let draft=snapshot(),page=start==='Widgets'?'Layout':['Login','Brand','Layout','Files'].includes(start)?start:'Style',busy=false;
+      let mobilePreview=false;
+      const changed=()=>Object.keys(initial).some(k=>Array.isArray(initial[k])?
+        initial[k].join()!==draft[k].join():initial[k]!==draft[k]);
       const frame=el('div','sp-root'),stage=el('div','sp-stage'),editor=el('div','sp-editor');
       const tabs=el('div','sp-tabs'),form=el('div','sp-form'),foot=el('div','sp-foot');
       const error=el('div','sp-error');error.setAttribute('role','alert');
@@ -34,7 +38,28 @@ let refreshDesign=()=>{};
       const row=(...nodes)=>{const line=el('div','sp-row');line.append(...nodes);return line};
       const reset=action('rotate-ccw','Reset',()=>{draft={...defaults(),mode:'auto'};render();preview()});
       label(reset,'Reset personalization to defaults');
-      const cancel=button('sp-cancel','Cancel',()=>dlg.close(),'Cancel');
+      const cancel=button('sp-cancel','Cancel',closeDialog,'Cancel');
+      let confirmClose;
+      function keepEditing(){
+        confirmClose.remove();confirmClose=null;
+        for(const node of frame.children)node.inert=false;
+        frame.classList.remove('sp-confirming');cancel.focus();
+      }
+      guardEditor=()=>{
+        if(confirmClose){keepEditing();return}
+        if(frame.classList.contains('sp-enlarged')){stage.querySelector('.sp-expand').click();return}
+        if(!changed()&&!busy){dlg.close();return}
+        for(const node of frame.children)node.inert=true;
+        confirmClose=el('div','sp-confirm');
+        confirmClose.setAttribute('role','alertdialog');
+        confirmClose.setAttribute('aria-label','Discard unsaved changes?');
+        const keep=button('sp-action','Keep editing',keepEditing,'Keep editing');
+        const discard=button('sp-remove','Discard changes',()=>dlg.close(),'Discard changes');
+        confirmClose.append(el('b','','Discard unsaved changes?'),hint('You can keep editing and save your design before closing.'),row(keep,discard));
+        frame.classList.add('sp-confirming');frame.append(confirmClose);keep.focus();
+      };
+      function leave(e){if(changed()){e.preventDefault();e.returnValue=''}}
+      window.addEventListener('beforeunload',leave);
       const commit=button('sp-save','Save changes',()=>{
         if(busy)return;
         if(draft.loginScene==='image'&&!draft.loginWall){
@@ -66,6 +91,12 @@ let refreshDesign=()=>{};
         previewDesign=draft;color();paintBrand(draft);
         for(const b of form.querySelectorAll('[data-choice]'))
           b.setAttribute('aria-pressed',String(b.dataset.value===String(draft[b.dataset.choice])));
+        for(const b of form.querySelectorAll('.sp-preset')){
+          const v=b.dataset;
+          b.setAttribute('aria-pressed',String(draft.mode===v.mode&&draft.loginScene===v.value&&draft.accent===v.accent&&
+            String(draft.compact)===v.compact&&draft.loginMode==='match'&&!draft.loginAccent&&draft.loginLayout!=='minimal'));
+        }
+        stage.classList.remove('lg-mobile');
         frame.classList.toggle('sp-login',page==='Login');
         if(page==='Login'){loginSample();return}
         const top=el('div','sp-mini-brand'),identity=el('div');
@@ -133,6 +164,21 @@ let refreshDesign=()=>{};
         },'Remove'));
         return line;
       }
+      function positionEditor(prefix){
+        const box=el('div','sp-position');
+        for(const [axis,name] of [['X','Horizontal'],['Y','Vertical']]){
+          const key=prefix+axis,input=el('input'),amount=el('span','',draft[key]+'%');
+          input.type='range';input.min=0;input.max=100;input.value=draft[key];
+          label(input,name+' image position');
+          input.oninput=()=>{
+            draft[key]=Number(input.value);amount.textContent=input.value+'%';
+            root.style.setProperty(prefix==='login'?'--lg-position':'--sp-position',draft[prefix+'X']+'% '+draft[prefix+'Y']+'%');
+          };
+          box.append(row(el('span','',name),input,amount));
+        }
+        box.append(hint('Position changes the cropped edges. The full image stays in the file.'));
+        return box;
+      }
       function loginSample(){
         const sample=el('div','lg-sample'),card=el('div','lg-example');
         // Decorative labels only. Never create a second sign-in form.
@@ -146,10 +192,20 @@ let refreshDesign=()=>{};
         const expand=button('sp-expand','Enlarge login preview',()=>{
           const large=frame.classList.toggle('sp-enlarged');
           expand.textContent=large?'Back to editor':'Enlarge preview';
-          label(expand,expand.textContent);
+          label(expand,large?'Back to editor':'Enlarge login preview');
           expand.focus();
         },'Enlarge preview');
-        const head=row(el('div','sp-kicker','Live preview'),expand);
+        const devices=el('div','sp-device');
+        function setDevice(phone){
+          mobilePreview=phone;
+          stage.classList.toggle('lg-mobile',phone);
+          for(const item of devices.children)item.setAttribute('aria-pressed',String((item===devices.lastChild)===phone));
+        }
+        for(const [icon,title,phone] of [['monitor','Desktop preview',false],['smartphone','Mobile preview',true]]){
+          const b=iconButton(icon,title,()=>setDevice(phone));devices.append(b);
+        }
+        setDevice(mobilePreview);
+        const head=row(devices,expand);
         stage.replaceChildren(head,sample,hint('Preview only. Your router’s sign-in process stays the same.'));
       }
       function loginPicker(key,title){
@@ -169,7 +225,7 @@ let refreshDesign=()=>{};
         section('Login screen',options('loginLayout',[['split','Split'],['center','Centered'],['minimal','Minimal']],()=>{if(draft.loginScene==='image'&&!draft.loginWall)draft.loginScene='auto';redraw()}));
         if(draft.loginLayout!=='minimal'){
           const picks=el('div','lg-scenes');
-          for(const [key,title] of [['auto','Auto'],['dawn','Dawn'],['dusk','Dusk'],['midnight','Midnight']]){
+          for(const [key,title] of [['auto','Auto'],['dawn','Dawn'],['dusk','Dusk'],['midnight','Midnight'],['fjord','Fjord'],['mesa','Mesa'],['grove','Grove']]){
             const item=button('lg-scene',title,()=>{draft.loginScene=key;redraw()});
             item.dataset.choice='loginScene';item.dataset.value=key;
             item.append(el('span','lg-sky'),el('span','',title));picks.append(item);
@@ -181,7 +237,7 @@ let refreshDesign=()=>{};
           if(draft.loginScene==='gradient')bg.append(loginPicker('loginTo','End color'));
           if(draft.loginScene==='image'){
             bg.append(artwork('loginWall',draft.loginWall?'Replace login image':'Upload login image'),
-              hint('PNG, JPEG or WebP up to 3 MB. The image stays in this browser.'));
+              draft.loginWall?positionEditor('login'):hint('PNG, JPEG or WebP up to 3 MB. The image stays in this browser.'));
           }
         }else section('Background',hint('Minimal uses a plain background. Switch to Split or Centered to show artwork.'));
         section('Appearance',options('loginMode',[['match','Dashboard'],['light','Light'],['dark','Dark']]));
@@ -210,6 +266,7 @@ let refreshDesign=()=>{};
           list.replaceChildren();
           draft.order.forEach((id,index)=>{
             const title=cards[id][0],item=el('div','sp-sort'),box=el('input');
+            if(optionalCards.includes(id))item.classList.add('sp-optional');
             box.type='checkbox';box.checked=!draft.hidden.includes(id);label(box,'Show '+title);
             box.onchange=()=>{
               if(!box.checked&&draft.hidden.length===cardIds.length-1){
@@ -239,13 +296,19 @@ let refreshDesign=()=>{};
         paintList();
         choose('landing','Default landing page',Object.entries(landings));
         choose('duration','Traffic history',[[60,'1 minute'],[300,'5 minutes'],[900,'15 minutes']]);
-        section('Overview cards',hint('Drag the handles or use the arrows. Uncheck a card to hide it.'),list);
+        section('Dashboard widgets',hint('Check a widget to show it. Drag the handles or use the arrows to move it.'),list);
       }
       function files(){
-        section('Personalization file',hint('Export the settings shown here, including any images and display text. Device labels, router configuration, favorites and update permissions stay out of the file.'),
+        section('Personalization file',hint('Export the settings shown here, including visible images and display text. Unused backgrounds are excluded. Device labels, router configuration, favorites and update permissions stay out of the file.'),
           action('download','Export preferences',()=>{
             if(draft.loginScene==='image'&&!draft.loginWall){error.textContent='Choose a login image before exporting.';return}
-            const data=JSON.stringify({format:'selah-style-1',preferences:draft},null,2);
+            // Only include artwork used by the selected design. Drop dormant uploads from the file.
+            const portable={...draft};
+            if(draft.backdrop!=='image'||draft.hidden.includes('hero'))portable.wall='';
+            if(!portable.wall&&portable.backdrop==='image')portable.backdrop='plain';
+            if(draft.loginLayout==='minimal'||draft.loginScene!=='image')portable.loginWall='';
+            if(!portable.loginWall&&portable.loginScene==='image')portable.loginScene='auto';
+            const data=JSON.stringify({format:'selah-style-1',preferences:portable},null,2);
             const a=el('a');a.download='selah-preferences.json';
             a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
             a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -266,10 +329,31 @@ let refreshDesign=()=>{};
           }));
         section('Storage',hint('Saved in this browser for this router address. Clearing site data removes these settings. Reset restores the default appearance and layout.'));
       }
+      function presets(){
+        const list=el('div','sp-presets');
+        for(const [title,scene,accent,mode,compact] of [
+          ['Original','auto','Teal','auto',false],['Alpine','fjord','Ocean','light',false],
+          ['Sunset','mesa','Amber','light',true],['Evergreen','grove','Forest','dark',false],
+          ['Starlight','midnight','Iris','dark',true],['Harbor','dusk','Rose','auto',false]
+        ]){
+          const tile=button('sp-preset','Apply '+title+' preset',()=>{
+            Object.assign(draft,{mode,accent:accents[accent],compact,loginScene:scene,loginMode:'match',loginAccent:''});
+            if(draft.loginLayout==='minimal')draft.loginLayout='split';
+            render();
+          });
+          tile.dataset.value=scene;
+
+          tile.dataset.accent=accents[accent];tile.dataset.mode=mode;tile.dataset.compact=String(compact);
+          const mark=el('span','sp-dot');mark.style.background=accents[accent];
+          tile.append(el('span','lg-sky'),row(mark,el('span','',title)));list.append(tile);
+        }
+        section('Presets',list,hint('Sets the theme, spacing, accent and login scenery. Minimal switches to Split. Your names and dashboard cards stay as they are.'));
+      }
       function render(){
         error.textContent='';form.replaceChildren();form.scrollTop=0;
         [...tabs.children].forEach(b=>b.setAttribute('aria-pressed',String(page===b.textContent)));
         if(page==='Style'){
+          presets();
           section('Appearance',options('mode',[['light','Light'],['dark','Dark'],['auto','System']]));
           const palette=el('div','sp-swatches');
           const picker=el('input','sp-picker');picker.type='color';label(picker,'Custom accent color');
@@ -279,7 +363,7 @@ let refreshDesign=()=>{};
           for(const [name,value] of Object.entries(accents)){
             const b=button('sp-swatch',name,()=>setAccent(value));
             b.dataset.choice='accent';b.dataset.value=value;
-            b.style.setProperty('--tone',value);b.append(glyph('check'));palette.append(b);
+            b.style.setProperty('--tone',value);b.style.color=luminance(toRGB(value))>.179?'#000':'#fff';b.append(glyph('check'));palette.append(b);
           }
           picker.oninput=()=>setAccent(picker.value);
           const custom=el('label','sp-custom');custom.append(picker,el('span','','Custom'),hex);
@@ -289,15 +373,34 @@ let refreshDesign=()=>{};
         }else if(page==='Brand'){
           field('name','Display name',32,'Selah');field('subtitle','Subtitle',48,hostname);
           section('Sidebar logo',artwork('logo',draft.logo?'Replace logo':'Upload logo'),hint('PNG, JPEG or WebP, up to 3 MB. Square images work best.'));
-          section('Router card background',options('backdrop',[['waves','Waves'],['plain','Plain'],...(draft.wall?[['image','Image']]:[])]),artwork('wall',draft.wall?'Replace background':'Upload background'));
+          const bg=section('Router card background',options('backdrop',[['waves','Waves'],['plain','Plain'],...(draft.wall?[['image','Image']]:[])],()=>{
+            const y=form.scrollTop;render();form.scrollTop=y;
+          }),artwork('wall',draft.wall?'Replace background':'Upload background'));
+          if(draft.wall&&draft.backdrop==='image')bg.append(positionEditor('wall'));
         }else if(page==='Login')loginEditor();
         else if(page==='Layout')layoutEditor();
         else files();
+        const fields={
+          Style:['mode','accent','compact','reduced'],
+          Brand:['name','subtitle','logo','wall','backdrop','wallX','wallY'],
+          Layout:['order','hidden','landing','duration']
+        }[page];
+        if(fields)section('Defaults',action('rotate-ccw','Reset '+page.toLowerCase(),()=>{
+          const original={...defaults(),mode:'auto'};
+          for(const k of fields)draft[k]=original[k];
+          render();
+        }));
         preview();
       }
       dlg.addEventListener('close',()=>{
+        guardEditor=null;window.removeEventListener('beforeunload',leave);
         previewDesign=null;color();paintBrand(prefs.design);updateColor();
         if(frame.isConnected)dlg.replaceChildren();
       },{once:true});
       render();show('Personalize Selah',frame);
+      if(start==='Widgets'){
+        const first=form.querySelector('.sp-optional input');
+        first?.focus({preventScroll:true});
+        first?.scrollIntoView({block:'center'});
+      }
     }

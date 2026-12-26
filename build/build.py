@@ -15,7 +15,7 @@ assets=Path('.')
 icons=assets/'node_modules/lucide-static'
 font=assets/'node_modules/@fontsource-variable/manrope'
 def write(p,s):p.write_bytes(s.encode('utf-8'))
-for name in ['logo.svg','landscape.svg','dusk.svg','midnight.svg','router.svg']:shutil.copyfile(Path('assets')/name,media/name)
+for name in ['logo.svg','landscape.svg','dusk.svg','midnight.svg','fjord.svg','grove.svg','mesa.svg','router.svg']:shutil.copyfile(Path('assets')/name,media/name)
 shutil.copyfile(font/'files/manrope-latin-wght-normal.woff2',media/'manrope.woff2')
 shutil.copyfile('NOTICE.txt',media/'LICENSES.txt')
 for doc in ['NOTICE.txt','LICENSE','README.md','SECURITY.md','install.sh']:shutil.copyfile(doc,out/doc)
@@ -41,12 +41,13 @@ skin+='\n'+Path('src/polish.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/native.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/personal.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/login.css').read_text(encoding='utf8')
+skin+='\n'+Path('src/extras.css').read_text(encoding='utf8')
 skin+='\n:root{--selah-revision:'+revision+'}'
 script=script.replace('    // NATIVE LAYOUT',Path('src/native.js').read_text(encoding='utf8'))
 script=script.replace('    // NAVIGATION HELPERS',Path('src/polish.js').read_text(encoding='utf8'))
 script=script.replace('    // DASHBOARD',Path('src/dashboard.js').read_text(encoding='utf8'))
 script=script.replace('    // UPDATES',Path('src/updates.js').read_text(encoding='utf8')).replace('__SELAH_VERSION__',version)
-for part in ['preferences','login','personal']:
+for part in ['preferences','login','personal','tour']:
     script=script.replace('// '+part.upper(),Path('src/'+part+'.js').read_text(encoding='utf8'))
 write(media/'selah.js',script)
 tpl=Path('staging/usr/share/ucode/luci/template/themes/selah')

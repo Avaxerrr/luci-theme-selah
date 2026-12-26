@@ -6,6 +6,7 @@
     root.dataset.loginDark=String(dark);
     root.dataset.loginScene=scene;
     const css=root.style;
+    css.setProperty('--lg-position',scene==='image'?d.loginX+'% '+d.loginY+'%':'center');
     const accent=d.loginAccent||d.accent;
     css.setProperty('--lg-accent',accent===accents.Teal?(dark?'#64ddbf':'#007563'):accentText(accent,dark));
     css.setProperty('--lg-from',d.loginFrom);

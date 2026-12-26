@@ -101,6 +101,7 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await open()
   await click('Minimal')
   await click('Cancel')
+  await click('Discard changes')
   await p.waitForSelector('.sp-root',{state:'detached'})
   assert.equal(await p.getAttribute('html','data-login-layout'),'split')
   await open()

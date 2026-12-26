@@ -167,13 +167,19 @@ for(const [path,title] of Object.entries(demoTitles)){
 window.L={url:(...parts)=>'#/'+parts.join('/'),require:async()=>({menu:{load:async()=>tree,getChildren:n=>Object.values(n.children)}})}
 </script><script>'''+versioned(Path('preview/sample.js'))+'''</script><script>'''+script+'''</script><script>
 function openPersonalization(){
- const login=location.hash==='#personalize-login'
- if(!login&&location.hash!=='#personalize')return
+ const target=location.hash
+ if(!['#tour','#personalize-login','#personalize-layout','#personalize'].includes(target))return
  const btn=document.querySelector('.sp-direct')
  if(!btn)return
  history.replaceState(null,'','#/admin/status/overview?selah=home')
+ if(target==='#tour'){
+   document.querySelector('.sl-tools .sl-ib')?.click()
+   document.querySelector('.st-launch')?.click()
+   return
+ }
  btn.click()
- if(login)document.querySelector('.sp-tabs [data-page="Login"]')?.click()
+ if(target==='#personalize-login')document.querySelector('.sp-tabs [data-page="Login"]')?.click()
+ if(target==='#personalize-layout')document.querySelector('.sp-tabs [data-page="Layout"]')?.click()
 }
 window.addEventListener('hashchange',openPersonalization)
 openPersonalization()

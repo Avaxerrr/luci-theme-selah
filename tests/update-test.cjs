@@ -46,6 +46,7 @@ const assert=require('node:assert/strict')
   assert.equal(await page.innerText('.sl-about-logo + b'),'Selah v'+local)
   for(const [release,expected] of [
     [local,/No newer/],
+    [major+'.0',/No newer/],
     [[major,minor,patch+1].join('.'),/is available/],
     [[major,minor+10].join('.'),/is available/],
     ['1.01',/Could not check/],['1.2.3.4',/Could not check/],

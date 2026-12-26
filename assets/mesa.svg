@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 880" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop offset="0.00" stop-color="#e88271"/><stop offset="0.33" stop-color="#ffba77"/><stop offset="0.67" stop-color="#ffe2a5"/><stop offset="1.00" stop-color="#d9624e"/></linearGradient>
+<linearGradient id="land" x2="0" y2="1"><stop offset="0.00" stop-color="#d36b42"/><stop offset="0.50" stop-color="#9c3941"/><stop offset="1.00" stop-color="#602936"/></linearGradient>
+<path id="cactus" d="M-5 4V-53Q-27-52-27-71V-94Q-22-102-18-94V-73Q-18-62-5-63V-126Q0-135 6-126V-77Q19-77 19-87V-107Q23-115 28-107V-87Q28-66 6-67V4Z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V880H0Z"/>
+<circle fill="#fff4c8" cx="482" cy="328" r="132"/>
+<g fill="#fff0b5" opacity=".6"><path d="M0 212L110 201L299 212L440 215L205 222L0 228ZM210 275L381 265L506 274ZM566 182L718 169L800 169V179Z"/></g>
+<path fill="#ec9056" d="M0 350L118 384L135 337H239L290 452L414 474L509 443L631 439L735 354L800 339V627H0Z"/>
+<path fill="#ce6245" d="M0 457L110 448L192 514L455 502L514 474L550 417L570 404L581 321L626 320L648 400L681 412L704 469L800 497V660H0Z"/>
+<path fill="#9c4040" d="M0 485L113 452L141 397L161 386L177 272L278 268L291 303L324 312L336 407L364 420L386 471L471 528L0 626Z"/>
+<path fill="#ec8852" d="M259 269L278 268L291 303L324 312L336 407L364 420L386 471L471 528L346 493L311 450L307 363L288 373L275 440ZM586 321H626L648 400L681 412L704 469L645 441L615 414L603 370L599 430Z"/>
+<path fill="url(#land)" d="M0 548Q395 542 800 504V880H0Z"/>
+<path fill="#f29857" d="M529 531Q440 555 531 567Q676 582 552 608T393 682Q373 727 91 800H0V772Q335 715 349 658Q359 608 527 595Q604 586 486 574Q407 557 529 531Z"/>
+<path fill="#853441" d="M800 360L745 401L693 511L618 571L800 612ZM0 404L74 463L146 478L181 509L339 578L0 625Z"/>
+<g fill="#552738"><path d="M0 530Q209 578 300 696L0 833ZM800 565Q607 608 495 728L800 758Z"/>
+<use href="#cactus" x="123" y="598"/><use href="#cactus" transform="translate(676 643) scale(.74)"/></g>
+<g fill="#321e35"><path d="M0 694L110 726L310 831L489 880H0ZM800 648L645 690L476 770L246 880H800Z"/><use href="#cactus" transform="translate(568 752) scale(1.33)"/><use href="#cactus" transform="translate(190 777) scale(.68)"/></g>
+</svg>

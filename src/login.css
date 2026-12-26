@@ -15,7 +15,7 @@ html body #modal_overlay:has(>.modal.login){
 }
 html[data-login-dark=false] #modal_overlay:has(>.modal.login){color-scheme:light}
 html[data-login-dark=true] #modal_overlay:has(>.modal.login){color-scheme:dark}
-html body #modal_overlay:has(>.modal.login):before{background:var(--lg-art) center/cover no-repeat}
+html body #modal_overlay:has(>.modal.login):before{background:var(--lg-art) var(--lg-position,center)/cover no-repeat}
 html body #modal_overlay>.modal.login{position:relative;color:var(--lg-text);background:var(--lg-bg);max-height:none;overflow:visible;overflow-wrap:anywhere}
 html body #modal_overlay>.modal.login h4{color:var(--lg-text);line-height:1.25;letter-spacing:-.65px;margin:0 0 25px}
 html body #modal_overlay>.modal.login:has(.lg-identity) h4:before{display:none}
@@ -28,7 +28,7 @@ html body #modal_overlay>.modal.login button.important:hover{filter:brightness(.
 .lg-identity{display:flex;align-items:center;gap:13px;margin:0 0 25px;color:var(--lg-text);font:800 22px/1.26 var(--font-sans);letter-spacing:-.65px;overflow-wrap:anywhere}
 .lg-identity:before{content:"";background:var(--lg-mark) center/contain no-repeat;flex:none;width:44px;height:44px}
 html body #modal_overlay>.modal.login .lg-welcome{margin:0 0 22px;font-size:14px;line-height:1.6;color:var(--lg-sub);white-space:pre-wrap}
-html[data-login-layout=center] body #modal_overlay:has(>.modal.login){background:var(--lg-art) center/cover no-repeat}
+html[data-login-layout=center] body #modal_overlay:has(>.modal.login){background:var(--lg-art) var(--lg-position,center)/cover no-repeat}
 html:not([data-login-layout=split]) body #modal_overlay:has(>.modal.login):before{display:none}
 html:not([data-login-layout=split]) body #modal_overlay>.modal.login{width:min(92%,422px);padding:clamp(21px,3vw,36px);margin:clamp(24px,calc(50dvh - 258px),32dvh) auto 24px}
 html[data-login-layout=center] body #modal_overlay>.modal.login{border:1px solid var(--lg-line);border-radius:23px;box-shadow:0 26px 90px #050d273b}
@@ -48,8 +48,8 @@ html[data-login-layout=center] body #modal_overlay>.modal.login{border:1px solid
 .sp-login .sp-stage>.sp-row{justify-content:space-between}
 body.sl-ready .sp-login button.sp-expand{font:710 12px var(--font-sans);padding:7px 9px;background:var(--wash);color:var(--green);border-radius:8px}
 .lg-sample{position:relative;display:grid;place-items:center;container-type:inline-size;flex:none;width:100%;aspect-ratio:1.17;background:var(--lg-bg);border-radius:12px;overflow:hidden;border:1px solid var(--rule);color:var(--lg-text)}
-[data-login-layout=split] .lg-sample:before{content:"";position:absolute;inset:2% 49% 2% 2%;border-radius:2.6cqw;background:var(--lg-art) center/cover no-repeat}
-[data-login-layout=center] .lg-sample{background:var(--lg-art) center/cover no-repeat}
+[data-login-layout=split] .lg-sample:before{content:"";position:absolute;inset:2% 49% 2% 2%;border-radius:2.6cqw;background:var(--lg-art) var(--lg-position,center)/cover no-repeat}
+[data-login-layout=center] .lg-sample{background:var(--lg-art) var(--lg-position,center)/cover no-repeat}
 .lg-example{width:43%;min-width:0;background:var(--lg-bg);font:600 1.93cqw/1.46 var(--font-sans);text-align:left;overflow-wrap:anywhere}
 [data-login-layout=split] .lg-example{margin-left:52%;width:39%}
 [data-login-layout=center] .lg-example{width:49%;border-radius:2.2cqw;padding:3.4cqw;box-shadow:0 3cqw 9cqw #0916344a}

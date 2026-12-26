@@ -394,6 +394,7 @@
     }else{
       const hero=wrap('sd-card sd-hero'),radios=box(),devices=box(),resources=box(),chart=traffic(false);
       const blocks={hero,radios,traffic:chart.card,devices,resources};
+      for(const key of optionalCards)if(!prefs.design.hidden.includes(key))blocks[key]=box();
       const shortcuts=wrap('sd-shortcuts');
       for(const [id,title,icon] of [['selah/map','Network map','workflow'],['network/diagnostics','Diagnostics','activity'],['network/dhcp','DHCP settings','network'],['system/flash','Backup & restore','hard-drive']]){
         const a=shortcut(id,title,icon);if(a)shortcuts.append(a);
@@ -428,6 +429,35 @@
             metrics.append(wrap('sd-metric',wrap('sd-flex',glyph(b.icon),strong(b.title),el('span','',Math.round(b.pct)+'%')),wrap('sd-meter',fill),muted(b.detail)));
           }
           resources.replaceChildren(head('System resources',shortcut('system/system','System settings')),metrics);
+        }
+        if(blocks.totals){
+          const metric=(icon,name,value)=>wrap('sw-value',wrap('sd-flex',glyph(icon),muted(name)),strong(size(value)));
+          let breakdown;
+          if(w&&Number.isFinite(w.rx)&&Number.isFinite(w.tx)&&w.rx+w.tx>0){
+            const share=w.rx/(w.rx+w.tx)*100;
+            const bar=wrap('sw-split');
+            bar.style.setProperty('--received',share+'%');
+            breakdown=wrap('sw-ratio',bar,wrap('sw-labels',muted(Math.round(share)+'% received'),muted((100-Math.round(share))+'% sent')));
+          }
+          blocks.totals.replaceChildren(head('WAN totals',shortcut('selah/traffic','Traffic')),
+            w?wrap('sw-values',metric('arrow-down','Received',w.rx),metric('arrow-up','Sent',w.tx)):muted('No active WAN counters.'),
+            breakdown,muted(w?(w.name||w.key)+' · Counters can reset on reconnect.':'Totals follow the selected WAN interface.'));
+        }
+        if(blocks.signals){
+          const stations=d.stations.filter(v=>Number.isFinite(v.signal)).sort((a,b)=>a.signal-b.signal);
+          blocks.signals.replaceChildren(head('Wi-Fi signal',shortcut('selah/devices','Devices')),
+            muted(stations.length?'Weakest signals first':'No station signal data available.'));
+          for(const s of stations.slice(0,4)){
+            const row=device(s);
+            row.querySelector('.sd-grow .sd-muted').textContent=(s.ssid||'Wi-Fi')+' · '+s.signal+' dBm';
+            blocks.signals.append(row);
+          }
+        }
+        if(blocks.leases){
+          const hosts=[...new Map(d.all.filter(v=>v.lease).map(v=>[v.mac,v])).values()];
+          blocks.leases.replaceChildren(head('DHCP leases',shortcut('network/dhcp','Manage')),
+            muted(!d.hasLeases?'Lease information unavailable.':hosts.length+' leases · A lease can outlast a connection.'),
+            ...hosts.slice(0,4).map(device));
         }
         if(chart.card.isConnected)chart.paint();
       };

@@ -179,7 +179,7 @@
     const hint=ib('circle-question-mark','Page help',()=>{
       const item=current();
       const p=el('p','sl-explain',help[item?.id] || 'This page comes from an installed LuCI module. Its settings and permissions are managed by OpenWrt.');
-      show(item?.name || 'Page help',p,el('small','sl-note','Basic simplifies the menu. Advanced shows every available entry. The star pins the current section in either mode.'));
+      show(item?.name || 'Page help',p,el('small','sl-note','Basic simplifies the menu. Advanced shows every available entry. The star pins the current section in either mode.'),tourButton());
     });
     const find=button('sl-find','Search settings (Ctrl K)',search);
     find.append(glyph('search'),el('span','sl-prompt','Search settings'),el('kbd','','Ctrl K'));
@@ -192,7 +192,7 @@
       }
       const personal=button('sp-open','Personalize Selah',customize);
       personal.append(glyph('palette'),el('b','','Personalize Selah'),glyph('chevron-right'));
-      show('Appearance',choices,personal,el('small','sl-note','Preferences stay in this browser.'));
+      show('Appearance',choices,personal,tourButton(),el('small','sl-note','Preferences stay in this browser.'));
     });
     const toolbar=el('div','sl-bar');
     const actions=el('div','sl-tools');
@@ -202,11 +202,14 @@
     toolbar.append(title,star,hint,actions);
     const dlg=el('dialog','sl-dialog');
     dlg.setAttribute('aria-labelledby','sl-dialog-title');
-    dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+    let guardEditor=null;
+    const closeDialog=()=>guardEditor?guardEditor():dlg.close();
+    dlg.addEventListener('click',e=>{if(e.target===dlg)closeDialog()});
+    dlg.addEventListener('cancel',e=>{if(guardEditor){e.preventDefault();closeDialog()}});
     function show(name,...content) {
       const box=el('div','sl-content'), head=el('div','sl-dialog-top');
       const h=el('h3','',name);h.id='sl-dialog-title';
-      head.append(h,ib('x','Close',()=>dlg.close()));
+      head.append(h,ib('x','Close',closeDialog));
       box.append(head,...content);dlg.replaceChildren(box);
       if(!dlg.open)dlg.showModal();else head.querySelector('button').focus();
       dlg.scrollTop=0;
@@ -239,6 +242,7 @@
     const children=[];
     // NAVIGATION HELPERS
     // PERSONAL
+    // TOUR
     // The signed-in LuCI menu tree supplies allowed tab URLs. Never store URLs or session tokens.
     async function indexTabs(){
       if(typeof window.L?.require!=='function')return;
@@ -272,12 +276,21 @@
       function draw(){
         list.replaceChildren();pos=-1;q.removeAttribute('aria-activedescendant');
         const words=q.value.trim().toLowerCase().split(/\s+/);
-        const loginMatch=/\b(login|log in|sign in|signin|sign-in|welcome)\b/.test(words.join(' '));
-        const designTerms='personalize personalisation personalization personalise selah customize customization customise customisation theme appearance design brand branding name sidebar logo image wallpaper background colour color colors colours accent palette style dark light mode spacing compact motion dashboard layout cards landing preferences settings';
-        if(loginMatch||(q.value.trim()&&words.every(w=>designTerms.includes(w)))){
+        const query=words.join(' ');
+        if(/^(?:selah |take a )?(?:tour|walkthrough|tutorial|guide|onboarding|get started|getting started)$/.test(query)){
           const a=el('a','sl-link sp-result');a.href='#';
-          a.append(el('span','sl-label',loginMatch?'Login screen':'Personalize Selah'),el('small','',loginMatch?'Personalize Selah':'Appearance'));
-          a.onclick=e=>{e.preventDefault();customize(loginMatch?'Login':'Style')};
+          a.append(el('span','sl-label','Take a tour'),el('small','','Selah'));
+          a.onclick=e=>{e.preventDefault();tour()};list.append(a);
+        }
+        const loginMatch=/\b(login|log in|sign in|signin|sign-in|welcome)\b/.test(words.join(' '));
+        const widgetMatch=/\bwidgets?\b/.test(query);
+        const designTerms='personalize personalisation personalization personalise selah customize customization customise customisation theme appearance design brand branding name sidebar logo image wallpaper background colour color colors colours accent palette style dark light mode spacing compact motion dashboard layout cards landing preferences settings widgets presets position';
+        if(loginMatch||widgetMatch||(q.value.trim()&&words.every(w=>designTerms.includes(w)))){
+          const a=el('a','sl-link sp-result');a.href='#';
+          a.append(el('span','sl-label',loginMatch?'Login screen':widgetMatch?'Dashboard widgets':'Personalize Selah'),el('small','',loginMatch?'Personalize Selah':'Appearance'));
+          const tab=loginMatch?'Login':widgetMatch?'Widgets':/\b(layout|landing|cards?)\b/.test(query)?'Layout':
+            /\b(brand|branding|logo|wallpaper|background|subtitle)\b/.test(query)?'Brand':'Style';
+          a.onclick=e=>{e.preventDefault();customize(tab)};
           list.append(a);
         }
         const candidates=[...items,...children];
