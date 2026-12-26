@@ -1,19 +1,30 @@
-## Selah v1.1
+## Make Selah your own
 
-Select **Personalize** on the toolbar or search for **customize** with Ctrl+K to preview your own logo, name, subtitle, accent color and router card background. Pick your preferred spacing, motion, landing page and traffic window. Reorder or hide dashboard cards, then export your preferences to use in another browser.
+Selah v1.1 lets you change the dashboard and sign-in screen from **Personalize**. Start with a preset, preview it on desktop and phone, then save the design in your browser. The router’s hostname and LuCI sign-in process stay the same.
 
-- Personalize the login screen with six local landscape illustrations, your own artwork, colors and a welcome message. Search for **login** to open the editor.
-- Apply one of six style presets, position custom images and compare desktop and phone sign-in previews. Accent text adapts for contrast.
-- Search for **widgets** to enable WAN totals, Wi-Fi signal and DHCP leases. These cards reuse existing status data.
-- Search for **tour** to start a five-step walkthrough.
-- Reset individual sections, keep edits when closing an enlarged preview and confirm before discarding changes. Exports omit inactive backgrounds.
-- The update checker recognizes minor and patch releases starting with this version.
-- The router illustration now has a side-mounted left antenna.
-- Live updates now has a full-width pause button and an amber resume state. The horizontal scrollbar is gone.
-- Sidebar rows have breathing room on hover and a dedicated scrollbar gutter.
-- Long firewall rules wrap inside their badges. On phones, matches and actions stack with separate labels.
-- Time sync, SSH key entry, diagnostics and page actions have more space between controls.
+> [!IMPORTANT]
+> **Upgrading from v1?** The v1 checker can miss this release. If you use the Selah feed, refresh **System → Software** and upgrade only `luci-theme-selah` from `1-r10` to `1.1-r1`. For a one-time installation, follow the [upgrade guide](https://github.com/Avaxerrr/luci-theme-selah#updates) with the signed release ZIP. No firmware flash is needed.
 
-Selah v1.1 targets OpenWrt 25.12 with LuCI Bootstrap. The package version is `1.1-r1`. The v1 in-browser checker only detects major upgrades. Use the package list or GitHub Releases for this update. See the [installation and recovery guide](https://github.com/Avaxerrr/luci-theme-selah#installation) for the upgrade steps. This is a theme package. Keep Bootstrap installed and confirm SSH access before switching.
+### New in v1.1
 
-[Previous release · v1](https://github.com/Avaxerrr/luci-theme-selah/releases/tag/v1)
+- **Six style presets** combine color, spacing and login artwork. Choose your own name, logo, accent and background, or customize the sign-in screen separately with three layouts and six landscapes.
+- **Three optional dashboard cards** show WAN totals, the weakest Wi-Fi signals and DHCP leases. They start hidden and use existing LuCI data. Choose your landing page, reorder cards and set the traffic graph window.
+- **A five-step tour** explains navigation, search and the dashboard. Press **Ctrl+K** and try `tour`, `widgets` or `login` to jump straight in.
+- **Portable designs** let you export your preferences and import them in another browser. Review the JSON before sharing. It includes your text, logos and active backgrounds.
+
+### Improvements
+
+- Live updates has a dedicated pause and resume button. The sidebar keeps the scrollbar clear of menu items.
+- Adjust image positioning, preview a phone layout and reset individual sections. Accent text adapts to the selected colors for readability.
+- Starting with v1.1, the update checker recognizes minor and patch releases. Daily checks remain optional and installing an update still requires approval.
+
+### Fixes
+
+- Escape closes the enlarged login preview without losing edits. Closing the editor with unsaved changes prompts you first. Exports omit inactive backgrounds.
+- Long firewall rules wrap on small screens. Time sync, SSH key entry and diagnostics controls have more space. The router illustration now has matching outer antennas.
+
+### Installation and compatibility
+
+For OpenWrt 25.12 with LuCI Bootstrap and APK. Keep Bootstrap installed and confirm SSH access before switching. The v1.1 checks used simulated LuCI data and package installation tests. Hardware validation for this version is pending.
+
+[Installation guide](https://github.com/Avaxerrr/luci-theme-selah#installation) · [Recovery](https://github.com/Avaxerrr/luci-theme-selah#recovery-and-removal) · [Security](https://github.com/Avaxerrr/luci-theme-selah/blob/main/SECURITY.md) · [Previous release](https://github.com/Avaxerrr/luci-theme-selah/releases/tag/v1)

@@ -1,65 +1,133 @@
 # Selah
 
-A lightweight LuCI theme by [@Avaxerrr](https://github.com/Avaxerrr) for OpenWrt 25.12.
+[![Latest release](https://img.shields.io/github/v/release/Avaxerrr/luci-theme-selah?label=release&color=087f71)](https://github.com/Avaxerrr/luci-theme-selah/releases/latest)
+[![Build and tests](https://github.com/Avaxerrr/luci-theme-selah/actions/workflows/selah.yml/badge.svg?branch=main)](https://github.com/Avaxerrr/luci-theme-selah/actions/workflows/selah.yml)
+[![OpenWrt 25.12](https://img.shields.io/badge/OpenWrt-25.12-1675a5)](#compatibility)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-536477)](LICENSE)
 
-[Interactive demo](https://avaxerrr.github.io/luci-theme-selah/) · [Releases](https://github.com/Avaxerrr/luci-theme-selah/releases) · [Security](SECURITY.md)
+A lightweight theme for OpenWrt LuCI by [@Avaxerrr](https://github.com/Avaxerrr). Check WAN traffic, find connected devices and open router settings from one dashboard. Use **Basic** for everyday tasks or **Advanced** for the full menu available to your account.
 
-![Selah dashboard with synthetic data](https://raw.githubusercontent.com/Avaxerrr/luci-theme-selah/main/assets/dashboard.png)
+**[Try the demo](https://avaxerrr.github.io/luci-theme-selah/) · [Download a release](https://github.com/Avaxerrr/luci-theme-selah/releases/latest)**
 
-See the WAN connection, live throughput and wireless clients together. Choose Basic for everyday tasks or Advanced for the full menu your LuCI account can access. Press Ctrl+K to search. Device labels, favorites and appearance stay in the browser. The dashboard uses existing LuCI status data and adds no router daemon.
+[Install](#installation) · [Upgrade](#updates) · [Personalize](#personalization) · [FAQ](#faq) · [Recover](#recovery-and-removal) · [Security](SECURITY.md)
 
-## Personalization
+> [!IMPORTANT]
+> **Already on v1?** Its update checker can miss v1.1. Once the signed release is available, [check for this upgrade manually](#updates). No firmware flash is needed.
 
-Select **Personalize** beside **Search settings** on wide screens, or search for **Customize** with Ctrl+K. You can also open the sun, moon or monitor icon and choose **Personalize Selah**. Preview your changes, then choose **Save changes** to keep them or **Cancel** to return. If you have unsaved edits, Selah asks before discarding them. For a five-step introduction, press Ctrl+K and search for **tour**.
+![Selah in dark mode showing WAN traffic, Wi-Fi networks and devices](https://raw.githubusercontent.com/Avaxerrr/luci-theme-selah/main/assets/dashboard.png)
 
-- **Style** offers six presets that combine appearance, accent, spacing and login scenery. You can also adjust each setting individually and reduce motion. Selah adjusts accent text for readability on light and dark backgrounds.
-- **Brand** changes the sidebar name, subtitle and logo. Choose waves, a plain background or your own image for the router card. Use a PNG, JPEG or WebP up to 3 MB. Position custom backgrounds with the horizontal and vertical sliders. The router hostname and project credits stay intact.
-- **Login** previews the sign-in screen without logging out. Choose a split, centered or minimal layout. Auto uses Dawn in light mode and Midnight in dark mode. Other choices include Dusk, Fjord, Mesa, Grove, a solid color, a gradient or a local image. Check both the phone and desktop previews. Escape closes the enlarged preview and keeps your draft. The login logo, display name, accent and appearance follow the dashboard unless overridden. Anyone using the same browser profile and router address can see your welcome message and artwork before signing in.
-- **Layout** sets the landing page and traffic graph window. Drag dashboard cards, move them with the arrows, or uncheck one to hide it. Keep at least one visible. The live graph collects samples while the page is open. Search for **widgets** to jump to three optional cards. WAN totals shows bytes and the traffic split since the counters last reset. Wi-Fi signal shows up to four of the weakest connections. DHCP leases shows up to four clients with leases, which can remain after a disconnect. All three reuse data from LuCI and start hidden.
-- **Files** exports and imports a JSON copy of your design. Only active background images are included. Each appearance tab has its own reset. To restore everything, choose **Reset** and **Save changes**.
+### A closer look at v1.1
 
-Preferences stay in this browser at this router address. Export a copy before clearing browser data or moving to another browser. For individual device labels and icons, open **Devices**, select a device and choose **Customize**. Those labels stay separate from the exported design.
+| Style presets | Login screen | Mobile dashboard |
+| :---: | :---: | :---: |
+| ![The six style presets and live preview](https://raw.githubusercontent.com/Avaxerrr/luci-theme-selah/main/assets/Personalize.png) | ![Split login with the Dawn illustration](https://raw.githubusercontent.com/Avaxerrr/luci-theme-selah/main/assets/Login.png) | <img src="https://raw.githubusercontent.com/Avaxerrr/luci-theme-selah/main/assets/Mobile.png" width="106" alt="Overview on a phone"> |
+
+The screenshots use fictional data. The demo follows the latest published release, so features shown here can appear on the main branch first.
+
+## Compatibility
+
+| Environment | What to expect |
+| --- | --- |
+| ASUS RT-AX52, OpenWrt 25.12.6 and LuCI Bootstrap | v1 has run on this hardware. v1.1 has been tested with simulated data and package installation tests. |
+| Other routers with OpenWrt 25.12, APK and LuCI Bootstrap | The package is architecture-independent. Individual models and third-party LuCI apps may differ. |
+| Older opkg releases or stock vendor firmware | Unsupported. |
 
 ## Installation
 
-Test target: ASUS RT-AX52 on OpenWrt 25.12.6 with LuCI Bootstrap. The APK is architecture-independent. Compatibility on other devices needs testing. This package does not support older opkg releases or stock vendor firmware. Back up your configuration, keep Bootstrap installed and verify SSH access before switching themes.
+Back up your configuration, keep **Bootstrap** installed and confirm SSH access. The installer requires at least 1 MiB free on the overlay. Save or revert pending LuCI changes first.
 
-1. Download the ZIP from [Releases](https://github.com/Avaxerrr/luci-theme-selah/releases). Extract it on your PC. Open `Selah.html` to preview with fictional data. Never flash the APK as firmware.
-2. Confirm the signing public key SHA-256 through a trusted channel. Review `install.sh` before running it as root. Copy only the script, the APK and `selah.pub.pem` to a new temporary directory on the router over SSH.
-3. From that directory, select **one** method. The script checks compatibility, disk space and the signature, then simulates the install and asks for approval.
-   - `sh install.sh --once` uses a temporary key for this installation.
-   - `sh install.sh --feed` also installs a system-wide trusted key and a repository for future updates. Trust is not restricted to Selah.
-4. In LuCI go to **System → System → Language and Style**, choose **Selah** as the design and save. Refresh the page.
+1. Download the **Selah release ZIP** from [Releases](https://github.com/Avaxerrr/luci-theme-selah/releases). Skip the automatically generated source archives. Extract the ZIP on your computer. Open `Selah.html` to preview offline. Never flash the APK as firmware.
+2. Verify the public key fingerprint through a trusted channel. Review `install.sh` before running it as root. For the original v1 ZIP, use the [corrected installer linked in the v1 notes](https://github.com/Avaxerrr/luci-theme-selah/releases/tag/v1).
+3. Copy `install.sh`, `selah.pub.pem` and exactly one Selah APK into a new temporary directory on the router over SSH. From that directory, run **one** of the commands below. Review the simulation before typing `yes`.
+4. Open **System → System → Language and Style**, select **Selah** and save. Refresh LuCI.
 
-Public key file SHA-256
+| Choose | Command | How updates work |
+| --- | --- | --- |
+| **One-time install** (recommended for most users) | `sh install.sh --once` | The installer uses a temporary key. Repeat with a new signed ZIP when you want to upgrade. |
+| **Package feed** | `sh install.sh --feed` | Review upgrades in LuCI Software. The key stays trusted system-wide and can authenticate other packages too. |
+
+<details>
+<summary>Public key fingerprint and verification</summary>
+
+Compute the SHA-256 of `selah.pub.pem` with `sha256sum selah.pub.pem` or `Get-FileHash .\selah.pub.pem -Algorithm SHA256` in PowerShell. Compare the result with the value below and an independently trusted copy.
 
 ```text
 0c8c759ca7b9b1360da85c89159991ac5d8d4eaab70158c60ad46bb820a6bbec
 ```
 
+The installer checks compatibility, available space, the key fingerprint and the APK signature before simulating installation. See [Security](SECURITY.md) for the trust model.
+
+</details>
+
 ## Updates
 
-**Moving from v1 to v1.1** requires a manual check. The original v1 checker only detects whole-number releases and can report that you are current even when v1.1 is available. Once the signed v1.1 release is available, follow the method you used for v1.
+**Moving from v1 to v1.1** is a one-time manual check. v1 only recognizes whole-number releases and can say you are up to date even after v1.1 ships.
 
-- **Feed** — Open **System → Software**, update the package lists and review the upgrade from `1-r10` to `1.1-r1` for `luci-theme-selah` only.
-- **Temporary trust** — Download the signed release and repeat the [installation steps](#installation) with `sh install.sh --once`.
+- **Installed with the feed?** Once v1.1 is published, open **System → Software**, refresh the package lists and review the upgrade for `luci-theme-selah` from `1-r10` to `1.1-r1`. Upgrade only that package.
+- **Used temporary trust?** Download the signed v1.1 ZIP and repeat the [one-time installation](#installation) using `sh install.sh --once`.
 
-Refresh LuCI and confirm the version in **About**. From v1.1 onward, open **About → Check for updates** or optionally enable daily checks in that browser. The check sends a request to GitHub Pages on page load when due. It does not install software. See [Security](SECURITY.md) for details.
+Refresh LuCI and check the version under **About**. Starting with v1.1, **Check for updates** recognizes minor and patch releases. Optionally enable **Check daily in this browser**. When a check is due, opening LuCI requests release information from GitHub Pages. Installation still requires your approval.
 
-Firmware upgrades are separate. Switch to Bootstrap before a firmware upgrade and check compatibility before reinstalling.
+## Personalization
+
+Select **Personalize** beside **Search settings** on wide screens, or open the appearance menu and choose **Personalize Selah**. Press **Ctrl+K** and search for **tour** for a five-step introduction. Try changes in the preview, then select **Save changes** to keep them.
+
+| Tab | What you can change |
+| --- | --- |
+| **Style** | Start with Original, Alpine, Sunset, Evergreen, Starlight or Harbor. Adjust the accent, appearance, spacing and motion. Accent text adapts for contrast. |
+| **Brand** | Change the sidebar name, subtitle, logo and router card background. The router hostname and project credits stay intact. |
+| **Login** | Compare split, centered and minimal layouts on desktop and phone. Pick one of six landscapes, a solid color, a gradient or an image. Auto follows light mode with Dawn and dark mode with Midnight. |
+| **Layout** | Pick the landing page and graph window. Drag cards or use the arrows to reorder them. Keep at least one visible. |
+| **Files** | Export a JSON design and import it in another browser. Review the file before sharing. It contains your chosen text, logos and active backgrounds. |
+
+Search for **widgets** to find three optional cards. **WAN totals** shows the traffic split since the counters last reset. **Wi-Fi signal** lists up to four of the weakest connections. **DHCP leases** lists up to four clients with leases. A lease can outlast a connection.
+
+<details>
+<summary>Custom images, privacy and resets</summary>
+
+Use PNG, JPEG or WebP images up to 3 MB. Position backgrounds with the horizontal and vertical sliders. Changing the visible area leaves the rest of the image in the export. Anyone using the same browser profile at that router address can see your login artwork and welcome text before signing in.
+
+Press Escape to close an enlarged preview and keep your draft. Reset one section in its tab, or use **Reset** and **Save changes** to restore all personalization defaults. To edit individual device labels, choose **Devices → select a device → Customize**. Labels and favorites stay separate from exported designs.
+
+</details>
+
+## FAQ
+
+**Will everyone see my design?** Preferences stay in this browser profile at this router address. Export your design before clearing site data, changing addresses or moving to another browser.
+
+**Does Selah add load to the router?** The dashboard reuses LuCI status data. The optional cards add no polling or background service. The browser draws the charts and collects traffic samples while the page is open.
+
+**Will it survive a firmware upgrade?** Switch to Bootstrap before upgrading firmware. Check compatibility and reinstall Selah if needed afterward. Keep a design export as a backup.
+
+**Can I go back to the stock theme?** Yes. Select Bootstrap under **Language and Style**, save and refresh. You can leave Selah installed or remove it using the steps below.
 
 ## Recovery and removal
 
-If the UI does not load, connect over SSH. Check `uci changes luci` first and resolve pending edits. Restore the stock theme and refresh LuCI.
+<details>
+<summary>Restore Bootstrap over SSH if LuCI will not load</summary>
+
+Run `uci changes luci` first and resolve pending edits. Then run the following commands and refresh LuCI.
 
 ```sh
 uci set luci.main.mediaurlbase='/luci-static/bootstrap'
 uci commit luci
 ```
 
-To uninstall after switching, run `apk del luci-theme-selah`. If you used the Selah feed, also remove its two files `/etc/apk/repositories.d/selah.list` and `/etc/apk/keys/selah.pub.pem` to revoke trust. To roll back, remove the newer theme after switching to Bootstrap, verify the previous signed release and use its standalone installer. For [v1](https://github.com/Avaxerrr/luci-theme-selah/releases/tag/v1), use the corrected standalone script linked in its release notes.
+</details>
+
+<details>
+<summary>Uninstall Selah, remove feed trust or roll back</summary>
+
+After switching to Bootstrap, run `apk del luci-theme-selah`. If you used the feed, remove `/etc/apk/repositories.d/selah.list` and `/etc/apk/keys/selah.pub.pem` to revoke trust.
+
+To roll back, verify the previous signed release and use its standalone installer. For [v1](https://github.com/Avaxerrr/luci-theme-selah/releases/tag/v1), use the corrected script linked in its release notes.
+
+</details>
 
 ## Development
+
+<details>
+<summary>Build and test locally</summary>
 
 The router theme lives in `src/` with graphics in `assets/`. The build scripts in `build/` use the LuCI menu samples in `tests/fixtures/` to map menu icons. The other fixtures support the browser tests and offline demo. The sample network and preview generator in `preview/` stay out of the APK.
 
@@ -75,7 +143,20 @@ npm test
 python build/release.py
 ```
 
-Local output is unsigned. The tests use disposable keys and simulated data. The protected GitHub Actions release job produces signed downloads. Set `VERSION` without the v prefix for each public release, update the changelog and dispatch **Selah** on main with publishing enabled. Review the candidate before approving the release environment. Use minor releases for compatible features (v1.1), patch releases for fixes (v1.1.1) and major releases for breaking changes (v2). The initial v1 package was 1-r10. Later versions start at revision 1, such as 1.1-r1.
+Local output is unsigned. The tests use disposable keys and simulated data. The protected GitHub Actions release job produces signed downloads.
+
+</details>
+
+<details>
+<summary>Prepare a release</summary>
+
+Set `VERSION` without the v prefix. Use minor releases for compatible features (v1.1), patch releases for fixes (v1.1.1) and major releases for breaking changes (v2). The initial v1 package was `1-r10`. Later versions start at revision 1, such as `1.1-r1`.
+
+Update `CHANGELOG.md`, which supplies the GitHub release notes. If you created a review draft, preserve any edits in the changelog and discard the unpublished draft before dispatching the workflow. The workflow creates a fresh release with signed assets. Publishing the review draft directly would skip signing and feed deployment.
+
+Dispatch **Selah** on main with publishing enabled. Review the exact commit, test results and candidate before approving the release environment.
+
+</details>
 
 ## Credits
 
