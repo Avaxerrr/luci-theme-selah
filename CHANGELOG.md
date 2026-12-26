@@ -2,9 +2,6 @@
 
 Selah v1.1 lets you change the dashboard and sign-in screen from **Personalize**. Start with a preset, preview it on desktop and phone, then save the design in your browser. The router’s hostname and LuCI sign-in process stay the same.
 
-> [!IMPORTANT]
-> **Upgrading from v1?** The v1 checker can miss this release. If you use the Selah feed, refresh **System → Software** and upgrade only `luci-theme-selah` from `1-r10` to `1.1-r1`. For a one-time installation, follow the [upgrade guide](https://github.com/Avaxerrr/luci-theme-selah#updates) with the signed release ZIP. No firmware flash is needed.
-
 ### New in v1.1
 
 - **Six style presets** combine color, spacing and login artwork. Choose your own name, logo, accent and background, or customize the sign-in screen separately with three layouts and six landscapes.
@@ -16,7 +13,7 @@ Selah v1.1 lets you change the dashboard and sign-in screen from **Personalize**
 
 - Live updates has a dedicated pause and resume button. The sidebar keeps the scrollbar clear of menu items.
 - Adjust image positioning, preview a phone layout and reset individual sections. Accent text adapts to the selected colors for readability.
-- Starting with v1.1, the update checker recognizes minor and patch releases. Daily checks remain optional and installing an update still requires approval.
+- The update checker now recognizes minor and patch releases.
 
 ### Fixes
 

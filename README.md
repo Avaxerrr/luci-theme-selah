@@ -11,9 +11,6 @@ A lightweight theme for OpenWrt LuCI by [@Avaxerrr](https://github.com/Avaxerrr)
 
 [Install](#installation) · [Upgrade](#updates) · [Personalize](#personalization) · [FAQ](#faq) · [Recover](#recovery-and-removal) · [Security](SECURITY.md)
 
-> [!IMPORTANT]
-> **Already on v1?** Its update checker can miss v1.1. Once the signed release is available, [check for this upgrade manually](#updates). No firmware flash is needed.
-
 ![Selah in dark mode showing WAN traffic, Wi-Fi networks and devices](https://raw.githubusercontent.com/Avaxerrr/luci-theme-selah/main/assets/dashboard.png)
 
 ### A closer look at v1.1
@@ -61,12 +58,12 @@ The installer checks compatibility, available space, the key fingerprint and the
 
 ## Updates
 
-**Moving from v1 to v1.1** is a one-time manual check. v1 only recognizes whole-number releases and can say you are up to date even after v1.1 ships.
+Choose **About → Check for updates** to see whether a newer release is available. Enable **Check daily in this browser** to have Selah check GitHub Pages when you open LuCI, at most once a day. You decide when to install an update.
 
-- **Installed with the feed?** Once v1.1 is published, open **System → Software**, refresh the package lists and review the upgrade for `luci-theme-selah` from `1-r10` to `1.1-r1`. Upgrade only that package.
-- **Used temporary trust?** Download the signed v1.1 ZIP and repeat the [one-time installation](#installation) using `sh install.sh --once`.
+- **Package feed** — Open **System → Software**, refresh the package lists and review the upgrade for `luci-theme-selah`.
+- **One-time install** — Download the latest signed release ZIP and repeat the [installation steps](#installation) with `sh install.sh --once`.
 
-Refresh LuCI and check the version under **About**. Starting with v1.1, **Check for updates** recognizes minor and patch releases. Optionally enable **Check daily in this browser**. When a check is due, opening LuCI requests release information from GitHub Pages. Installation still requires your approval.
+Refresh LuCI and confirm the installed version in **About**.
 
 ## Personalization
 
@@ -150,7 +147,7 @@ Local output is unsigned. The tests use disposable keys and simulated data. The 
 <details>
 <summary>Prepare a release</summary>
 
-Set `VERSION` without the v prefix. Use minor releases for compatible features (v1.1), patch releases for fixes (v1.1.1) and major releases for breaking changes (v2). The initial v1 package was `1-r10`. Later versions start at revision 1, such as `1.1-r1`.
+Set `VERSION` without the v prefix. Use minor releases for compatible features (v1.1), patch releases for fixes (v1.1.1) and major releases for breaking changes (v2). New versions start at package revision 1, such as `1.1-r1`.
 
 Update `CHANGELOG.md`, which supplies the GitHub release notes. If you created a review draft, preserve any edits in the changelog and discard the unpublished draft before dispatching the workflow. The workflow creates a fresh release with signed assets. Publishing the review draft directly would skip signing and feed deployment.
 
