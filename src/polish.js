@@ -78,6 +78,13 @@
       // Annotate existing controls without moving them or changing their values.
       function apply(){
         if(document.hidden)return;
+        for(const table of container.querySelectorAll('table.nft-rules')){
+          const headings=[...table.querySelectorAll('tr.table-titles th')].map(n=>n.textContent.trim());
+          if(headings.length===2)for(const row of table.rows){
+            if(row.cells.length===2&&!row.classList.contains('table-titles'))
+              for(const cell of row.cells)if(!cell.dataset.title)cell.dataset.title=headings[cell.cellIndex];
+          }
+        }
         const guide=tips[current()?.id];
         if(guide)for(const title of container.querySelectorAll('.cbi-value-title')){
           const row=title.closest('.cbi-value'),field=row?.querySelector('.cbi-value-field');

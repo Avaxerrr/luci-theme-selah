@@ -1,6 +1,6 @@
 /* The unmodified menu remains usable until the enhancement is ready. */
 .sl-ready #topmenu,.sl-ready .sl-mobile,.sl-ready .sl-mini,.sl-ready .sl-shade,.sl-ready #view>h2.sl-duplicate{display:none}
-.sl-ready{--rail:248px}
+.sl-ready{--rail:262px}
 .sl-ready :where(.sl-bar,.sl-tools,.sl-drawer,.sl-modes,.sl-dialog-top,.sl-choices,.sl-brand,.sl-link,.sl-out a,.sl-ib,.sl-find,.sl-color){display:flex;align-items:center;box-sizing:border-box;gap:10px}
 .sl-ready :is(.sl-bar,header,.sl-dialog) button{font-family:var(--font-sans);font-size:13px;font-weight:670;text-shadow:none;box-shadow:none;letter-spacing:normal;line-height:1.4;margin:0;padding:0;cursor:pointer;background:none;border:none;border-radius:9px;color:var(--sub);box-sizing:border-box}
 .sl-ready :is(.sl-bar,header,.sl-dialog) button:hover{color:var(--green);background:var(--lite)}

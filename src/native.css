@@ -197,3 +197,45 @@ body.sl-ready #view table.sl-scroll-table,body.sl-ready #view table.cbi-section-
 .sl-ready .sl-release-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
 @media(max-width:500px){.sl-ready .sl-insecure span:last-child{display:none}.sl-ready .sl-projects{gap:7px 12px}.sl-ready .sl-project-link{font-size:12px}}
 @media(max-width:370px){.sl-ready .sl-sep,.sl-ready .sl-powered{display:none}}
+/* Leave a gutter for both overlay and classic scrollbars. Keep logout fixed. */
+body.sl-ready .sl-drawer .sl-nav{display:flex;flex-direction:column;gap:4px;scrollbar-gutter:stable;padding:3px 10px 14px 2px;overflow-x:hidden;scroll-padding-block:7px}
+body.sl-ready .sl-nav :is(.sl-section,.sl-link){flex:none;min-width:0;margin-block:0}
+body.sl-ready .sl-nav .sl-link{padding:10px 10px 10px 12px;gap:11px;overflow-wrap:anywhere}
+body.sl-ready .sl-nav .sl-section{padding:14px 12px 5px}
+body.sl-ready .sl-nav .sl-label{min-width:0}
+body.sl-ready .sl-nav .sl-link[aria-current=page]:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 28%,transparent)}
+@media(min-width:1000px){
+ body.sl-ready.sl-compact .sl-drawer .sl-nav{padding-inline:0 6px}
+ body.sl-ready.sl-compact .sl-nav .sl-link{margin:0 auto;padding:9px;max-width:100%}
+ body.sl-ready.sl-compact .sl-nav .sl-section{padding:0;margin:8px}
+}
+body.sl-ready #view :is(.cbi-value,.cbi-value-field):has(#localtime){height:auto;max-height:none}
+body.sl-ready #view #localtime{display:block;margin:0 0 10px;max-width:100%;width:min(100%,25rem);box-sizing:border-box}
+body.sl-ready #view #localtime+br{display:none}
+body.sl-ready #view #localtime+br+.control-group{display:flex;gap:9px;flex-wrap:wrap;width:auto;height:auto;max-height:none;overflow:visible}
+body.sl-ready #view #localtime+br+.control-group button{margin:0;white-space:normal;border-radius:9px;max-width:100%}
+body.sl-ready :is(#view,#modal_overlay) .cbi-dynlist>.add-item{display:flex;align-items:center;max-width:100%;min-width:0;gap:9px;flex-wrap:wrap}
+body.sl-ready :is(#view,#modal_overlay) .cbi-dynlist>.add-item>input[type=text]{flex:1 1 150px;min-width:0;width:auto;max-width:100%;margin:0;box-sizing:border-box}
+body.sl-ready :is(#view,#modal_overlay) .cbi-dynlist>.add-item>button.cbi-button{margin:0;flex:none;max-width:100%;border-radius:9px;white-space:normal}
+body.sl-ready #view input+.diag-action{display:flex;margin-top:4px;max-width:100%}
+body.sl-ready #view .cbi-page-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:9px}
+body.sl-ready #view .cbi-page-actions>*{margin:0!important;max-width:100%}
+body.sl-ready #view .cbi-page-actions:after{display:none}
+body.sl-ready #view .cbi-section-actions :is(.btn,.cbi-button){margin:4px 3px}
+body.sl-ready #view .nft-chain{padding:clamp(14px,1.5vw,22px)}
+body.sl-ready #view .nft-chain>h4{margin:0 0 14px;overflow-wrap:anywhere}
+body.sl-ready #view .nft-rules{margin:0;width:100%;table-layout:fixed}
+body.sl-ready #view .nft-rules tr>td{padding:9px 7px;vertical-align:middle;text-align:left}
+body.sl-ready #view .nft-rules tr>th{padding:11px}
+body.sl-ready #view .nft-rules td>.ifacebadge{display:inline-block;max-width:calc(100% - 8px);white-space:normal;text-align:left;vertical-align:middle;overflow-wrap:anywhere;line-height:1.65;margin:4px;padding:5px 9px;border-radius:8px}
+body.sl-ready #view .nft-rules :is(.nft-set,.nft-list,.nft-set-items,.nft-list-items){display:inline;max-width:none;white-space:normal;text-overflow:clip;overflow:visible;overflow-wrap:anywhere}
+body.sl-ready #view .nft-rules :is(.nft-set-item,.nft-list-item){display:inline;white-space:normal}
+@media(max-width:700px){
+ body.sl-ready #view .nft-rules :is(tr,tbody){display:block;width:100%}
+ body.sl-ready #view .nft-rules tr>td.td{display:block;width:100%!important;box-sizing:border-box;padding:5px 0;border:none}
+ body.sl-ready #view .nft-rules .tr:not(.table-titles){padding:9px 0;border-top:1px solid var(--rule)}
+ body.sl-ready #view .nft-rules tr>td.td:before{display:block;float:none;text-align:left;width:auto;padding:0 4px}
+ body.sl-ready #view .nft-rules .table-titles{display:none}
+ body.sl-ready #view .nft-rules td[data-title]:before{content:attr(data-title)}
+ body.sl-ready #view .cbi-page-actions{gap:8px}
+}

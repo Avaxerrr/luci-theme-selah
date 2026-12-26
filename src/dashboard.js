@@ -17,7 +17,7 @@
     const a=el('a','sd-go',name||entry.name);
     label(a,name||entry.name);
     a.href=entry?entry.a.getAttribute('href'):subURL('detail');
-    if(entry===overview&&!homeURL.startsWith('#/'))a.href=homeURL+'#selah-home';
+    if(entry===overview)a.href=subURL('home');
     a.append(glyph(icon));
     a.onclick=e=>{
       if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
@@ -109,7 +109,7 @@
     }
     return d;
   }
-  let state,previous,series=[],wanKey='',range=300,frozen=null,layout='',filter='',group='all',sort='default';
+  let state,previous,series=[],wanKey='',range=prefs.design.duration,frozen=null,layout='',filter='',group='all',sort='default';
   const wan=()=>state.wans.find(w=>w.key===wanKey);
   function sample(){
     const w=wan()||state.wans[0],time=Date.now();
@@ -310,7 +310,7 @@
     plot.onpointerleave=e=>{if(e.pointerType!=='touch')stamp(null)};
     plot.onblur=()=>stamp(null);
     area.append(plot,axis);
-    if(oldPlot&&!reduceMotion.matches&&svg.animate){
+    if(oldPlot&&!reduceMotion.matches&&!prefs.design.reduced&&svg.animate){
       svg.animate([{opacity:.55,transform:'translateX(3px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
     }
   }
@@ -393,32 +393,43 @@
       };
     }else{
       const hero=wrap('sd-card sd-hero'),radios=box(),devices=box(),resources=box(),chart=traffic(false);
-      resources.classList.add('sd-wide');
-      panel.append(hero,radios,chart.card,devices,resources);
+      const blocks={hero,radios,traffic:chart.card,devices,resources};
       const shortcuts=wrap('sd-shortcuts');
       for(const [id,title,icon] of [['selah/map','Network map','workflow'],['network/diagnostics','Diagnostics','activity'],['network/dhcp','DHCP settings','network'],['system/flash','Backup & restore','hard-drive']]){
         const a=shortcut(id,title,icon);if(a)shortcuts.append(a);
       }
-      panel.append(shortcuts);
+      blocks.shortcuts=shortcuts;
+      arrange(prefs.design,id=>{
+        const card=blocks[id];
+        card.dataset.card=id;panel.append(card);return card;
+      });
       refresh=()=>{
         const w=wan(),d=state;
-        const status=el('span','sd-status'+(w?' ok':''),w?'WAN connected':d.checked?'No active WAN':'WAN unavailable');
-        const headline=wrap('sd-model',strong(d.model),el('div','',d.version));
-        hero.replaceChildren(status,headline,wrap('sd-facts',wrap('',muted('Uptime'),strong(d.uptime)),wrap('',muted('Protocol'),strong(w?.proto))));
-        radios.replaceChildren(head('Wi-Fi networks',shortcut('network/wireless','Manage')),...d.radios.map(radio));
-        if(!d.radios.length)radios.append(muted('No Wi-Fi networks reported.'));
-        const name=head('Wi-Fi devices',shortcut('selah/devices','View all'));
-        if(d.hasWifi)name.firstChild.append(el('span','sd-count',String(d.stations.length)));
-        devices.replaceChildren(name,...d.stations.slice(0,4).map(device));
-        if(!d.stations.length)devices.append(muted(d.hasWifi?'No associated stations':'Station data unavailable'));
-        const metrics=wrap('sd-metrics');
-        if(d.load)metrics.append(wrap('sd-metric',wrap('sd-flex',glyph('cpu'),strong('Load average')),el('div','sd-load',d.load),muted('1, 5 and 15 minutes')));
-        for(const b of d.bars){
-          const fill=el('div');fill.style.width=Math.min(100,b.pct)+'%';
-          metrics.append(wrap('sd-metric',wrap('sd-flex',glyph(b.icon),strong(b.title),el('span','',Math.round(b.pct)+'%')),wrap('sd-meter',fill),muted(b.detail)));
+        if(hero.isConnected){
+          const status=el('span','sd-status'+(w?' ok':''),w?'WAN connected':d.checked?'No active WAN':'WAN unavailable');
+          const headline=wrap('sd-model',strong(d.model),el('div','',d.version));
+          hero.replaceChildren(status,headline,wrap('sd-facts',wrap('',muted('Uptime'),strong(d.uptime)),wrap('',muted('Protocol'),strong(w?.proto))));
         }
-        resources.replaceChildren(head('System resources',shortcut('system/system','System settings')),metrics);
-        chart.paint();
+        if(radios.isConnected){
+          radios.replaceChildren(head('Wi-Fi networks',shortcut('network/wireless','Manage')),...d.radios.map(radio));
+          if(!d.radios.length)radios.append(muted('No Wi-Fi networks reported.'));
+        }
+        if(devices.isConnected){
+          const name=head('Wi-Fi devices',shortcut('selah/devices','View all'));
+          if(d.hasWifi)name.firstChild.append(el('span','sd-count',String(d.stations.length)));
+          devices.replaceChildren(name,...d.stations.slice(0,4).map(device));
+          if(!d.stations.length)devices.append(muted(d.hasWifi?'No associated stations':'Station data unavailable'));
+        }
+        if(resources.isConnected){
+          const metrics=wrap('sd-metrics');
+          if(d.load)metrics.append(wrap('sd-metric',wrap('sd-flex',glyph('cpu'),strong('Load average')),el('div','sd-load',d.load),muted('1, 5 and 15 minutes')));
+          for(const b of d.bars){
+            const fill=el('div');fill.style.width=Math.min(100,b.pct)+'%';
+            metrics.append(wrap('sd-metric',wrap('sd-flex',glyph(b.icon),strong(b.title),el('span','',Math.round(b.pct)+'%')),wrap('sd-meter',fill),muted(b.detail)));
+          }
+          resources.replaceChildren(head('System resources',shortcut('system/system','System settings')),metrics);
+        }
+        if(chart.card.isConnected)chart.paint();
       };
     }
   }
@@ -441,7 +452,7 @@
       if(v==='')return;
       const target=sections[Number(v)];
       target.scrollIntoView({block:'center'});jump.firstChild.value='';
-      if(!reduceMotion.matches)target.closest('.cbi-section')?.animate?.([{outline:'2px solid var(--green)'},{outline:'2px solid transparent'}],1000);
+      if(!reduceMotion.matches&&!prefs.design.reduced)target.closest('.cbi-section')?.animate?.([{outline:'2px solid var(--green)'},{outline:'2px solid transparent'}],1000);
     }));
     jump.firstChild._targets=sections;
   }
@@ -482,6 +493,12 @@
   function queue(){
     if(!document.hidden&&!frame)frame=requestAnimationFrame(()=>{frame=0;renderPanel()});
   }
+  refreshDesign=(durationChanged,layoutChanged)=>{
+    if(durationChanged)range=prefs.design.duration;
+    if((layout==='home'&&(durationChanged||layoutChanged))||(layout==='traffic'&&durationChanged)){
+      mount();refresh();
+    }
+  };
   const observer=new MutationObserver(queue);
   function start(){
     observer.observe(view,{childList:true,subtree:true});queue();

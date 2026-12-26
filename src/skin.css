@@ -1,4 +1,4 @@
-/* Selah v1. Stock LuCI owns layout state, event handlers, validation and visibility. */
+/* Selah. Stock LuCI owns layout state, event handlers, validation and visibility. */
 @font-face{font-family:Manrope;font-weight:200 800;font-display:swap;src:url(manrope.woff2) format("woff2")}
 :root{--paper:#f5f7f9;--card:#fff;--ink:#182637;--sub:#43546b;--faint:#62748a;--rule:#dde5eb;--lite:#f1f5f8;--green:#007563;--wash:#def5ee;--rail:235px;--font-sans:Manrope,system-ui,sans-serif;--depth:0 2px 4px #102e4505;--radius:16px}
 :root[data-darkmode=true]{--paper:#0e151f;--card:#182330;--ink:#f1f6fa;--sub:#c9d4e3;--faint:#a0b2c6;--rule:#304050;--lite:#202f3d;--green:#64ddbf;--wash:#17403c;color-scheme:dark;--background-color-high:var(--card);--background-color-medium:var(--lite);--background-color-low:var(--paper)}

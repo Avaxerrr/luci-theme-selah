@@ -1,4 +1,4 @@
-/* Selah v1. Progressive enhancement of the menu LuCI has already authorized. */
+/* Selah. Progressive enhancement of the menu LuCI has already authorized. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -21,16 +21,21 @@
   const read = () => {
     try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
   };
-  const saved = read();
+  const saved = read() || {};
+  // PREFERENCES
   const prefs = {
+    design: readDesign(saved.design),
     color: ['light','dark','auto'].includes(saved.color) ? saved.color : 'auto',
     advanced: saved.advanced === true,
     compact: saved.compact === true,
     pins: Array.isArray(saved.pins) ? saved.pins.filter(v => typeof v === 'string') : []
   };
-  function save() { try { localStorage.setItem(key, JSON.stringify(prefs)); } catch {} }
+  function save() { try { localStorage.setItem(key, JSON.stringify(prefs)); return true; } catch {return false} }
+  let previewDesign;
   function color() {
-    root.dataset.darkmode = String(prefs.color === 'auto' ? system.matches : prefs.color === 'dark');
+    const mode=previewDesign?.mode||prefs.color;
+    root.dataset.darkmode = String(mode === 'auto' ? system.matches : mode === 'dark');
+    applyDesign(previewDesign||prefs.design);
   }
   color();
   system.addEventListener('change', color);
@@ -176,7 +181,9 @@
         b.append(glyph(g),el('span','',name));
         b.setAttribute('aria-pressed',String(prefs.color===id)); choices.append(b);
       }
-      show('Appearance',choices,el('small','sl-note','System follows your device. Preferences stay in this browser.'));
+      const personal=button('sp-open','Personalize Selah',customize);
+      personal.append(glyph('palette'),el('b','','Personalize Selah'),glyph('chevron-right'));
+      show('Appearance',choices,personal,el('small','sl-note','Preferences stay in this browser.'));
     });
     const toolbar=el('div','sl-bar');
     const actions=el('div','sl-tools');
@@ -205,7 +212,7 @@
     function link(it,sub=false) {
       const l=el('a','sl-link');
       l.href=it.a.getAttribute('href');
-      if(it===overview&&!homeURL.startsWith('#/'))l.href=homeURL+'#selah-home';
+      if(it===overview)l.href=subURL('home');
       l.dataset.slKey='admin/'+it.id;
       label(l,it.name);
       l.append(el('span','sl-label',it.name));
@@ -220,6 +227,7 @@
     }
     const children=[];
     // NAVIGATION HELPERS
+    // PERSONAL
     // The signed-in LuCI menu tree supplies allowed tab URLs. Never store URLs or session tokens.
     async function indexTabs(){
       if(typeof window.L?.require!=='function')return;
@@ -357,11 +365,17 @@
       updateColor();
     }
     const brand=header.querySelector('a.brand');
-    if(brand) {
-      const hostname=brand.textContent.trim();
-      const block=el('span','sl-brand');
-      block.append(el('b','','Selah'),el('small','',hostname));
-      brand.replaceChildren(block);label(brand,'Selah · '+hostname);
+    const hostname=brand?.textContent.trim()||'OpenWrt';
+    function paintBrand(d){
+      if(!brand)return;
+      const block=el('span','sl-brand'),name=d.name||'Selah';
+      block.append(el('b','',name),el('small','',d.subtitle||hostname));
+      brand.replaceChildren(block);label(brand,[name,d.subtitle,hostname].filter(Boolean).join(' · '));
+    }
+    paintBrand(prefs.design);
+    if(overview&&current()===overview&&prefs.design.landing!=='home'&&(!location.hash||location.hash===homeURL)){
+      const target=subURL(prefs.design.landing);
+      try{history.replaceState(history.state,'',target)}catch{location.hash=target.slice(target.indexOf('#'))}
     }
     const signout=el('div','sl-out');
     if(logout){

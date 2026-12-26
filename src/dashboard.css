@@ -27,7 +27,16 @@ body .sd-go:hover{color:var(--green);text-decoration:underline;text-underline-of
 .sd-hero{justify-content:center;align-items:flex-start;gap:16px;min-height:225px;position:relative;isolation:isolate;overflow:hidden;border-color:color-mix(in srgb,var(--green) 19%,var(--card));background:linear-gradient(115deg,color-mix(in srgb,var(--wash) 52%,var(--card)),var(--wash))}
 .sd-hero:before,.sd-hero:after{position:absolute;content:"";inset:0;pointer-events:none;z-index:-1}
 .sd-hero:before{background:repeating-radial-gradient(ellipse 42% 37% at 78% 75%,transparent 0 19%,#00b39738 19.3% 19.7%,transparent 20% 22%),radial-gradient(ellipse at 88% 115%,#06c6a337,transparent 70%);mask-image:linear-gradient(100deg,transparent 30%,black 85%)}
-.sd-hero:after{background:url(router.svg) right 7% center/43% auto no-repeat}
+.sd-hero:after{background:url(router.svg) right 7% center/min(43%,330px) auto no-repeat}
+.sd-hero,.sd-chart{container-type:inline-size}
+.sd-model,.sd-facts{overflow-wrap:anywhere}
+@container (max-width:415px){
+ .sd-hero .sd-model b{font-size:20px}
+ .sd-hero .sd-facts{max-width:100%;flex-wrap:wrap}
+ .sd-hero .sd-facts b{font-size:13px}
+ .sd-chart .sd-rates{gap:12px;flex-wrap:wrap}
+ .sd-chart .sd-speed b{font-size:22px}
+}
 .sd-status,.sd-count,.sd-chip,.sd-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;font-weight:770;font-size:11.5px;background:var(--lite);padding:5px 10px;border-radius:8px;color:var(--sub)}
 .sd-status,.sd-count{gap:7px;border-radius:50px}
 .sd-status:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}

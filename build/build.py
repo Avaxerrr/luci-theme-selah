@@ -39,11 +39,14 @@ script=Path('src/selah.js').read_text(encoding='utf8')
 skin+='\n'+Path('src/dashboard.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/polish.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/native.css').read_text(encoding='utf8')
+skin+='\n'+Path('src/personal.css').read_text(encoding='utf8')
 skin+='\n:root{--selah-revision:'+revision+'}'
 script=script.replace('    // NATIVE LAYOUT',Path('src/native.js').read_text(encoding='utf8'))
 script=script.replace('    // NAVIGATION HELPERS',Path('src/polish.js').read_text(encoding='utf8'))
 script=script.replace('    // DASHBOARD',Path('src/dashboard.js').read_text(encoding='utf8'))
 script=script.replace('    // UPDATES',Path('src/updates.js').read_text(encoding='utf8')).replace('__SELAH_VERSION__',version)
+for part in ['preferences','personal']:
+    script=script.replace('// '+part.upper(),Path('src/'+part+'.js').read_text(encoding='utf8'))
 write(media/'selah.js',script)
 tpl=Path('staging/usr/share/ucode/luci/template/themes/selah')
 tpl.mkdir(parents=True,exist_ok=True)
@@ -51,7 +54,7 @@ footer=Path('src/footer.ut').read_text(encoding='utf8')
 assert footer.count('</body>')==1
 write(tpl/'footer.ut','{# Selah · Bootstrap footer with deferred navigation enhancement · Apache-2.0 #}\n'+footer.replace('</body>','<script defer src="{{ media }}/selah.js?r='+revision+'"></script>\n\t</body>'))
 (media/'icons').mkdir(exist_ok=True)
-for glyph in 'signal signal-zero signal-low signal-medium signal-high sliders-horizontal panel-left-close panel-left-open circle-question-mark monitor search moon sun star menu x monitor-smartphone workflow wifi wifi-off arrow-right arrow-down arrow-up cpu memory-stick hard-drive clock-3 globe smartphone laptop microchip activity network chart-spline arrow-left pause play chevron-right copy router list-tree circle-check history pencil printer tv tablet gamepad-2 camera triangle-alert circle-alert info'.split():
+for glyph in 'palette grip-vertical download upload rotate-ccw check signal signal-zero signal-low signal-medium signal-high sliders-horizontal panel-left-close panel-left-open circle-question-mark monitor search moon sun star menu x monitor-smartphone workflow wifi wifi-off arrow-right arrow-down arrow-up cpu memory-stick hard-drive clock-3 globe smartphone laptop microchip activity network chart-spline arrow-left pause play chevron-right copy router list-tree circle-check history pencil printer tv tablet gamepad-2 camera triangle-alert circle-alert info'.split():
     shutil.copyfile(icons/'icons'/(glyph+'.svg'),media/'icons'/(glyph+'.svg'))
     skin+=f'\n.sl-icon.sl-{glyph}{{--glyph:url("icons/{glyph}.svg")}}'
 for p in [*parents,'admin/logout']:

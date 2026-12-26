@@ -10,16 +10,21 @@ See the WAN connection, live throughput and wireless clients together. Choose Ba
 
 ## Personalization
 
-Use **Appearance** to choose Light, Dark or System. In **Devices**, select a device and choose **Customize** to change its label and icon for this browser. The sidebar shows the router hostname under Selah.
+Open **Appearance → Personalize Selah**. Preview your changes, then choose **Save changes** to keep them or **Cancel** to discard them.
 
-Changing the logo, brand name or palette requires a custom build. Start with `assets/logo.svg`, the sidebar in `src/selah.js`, the footer and About dialog in `src/native.js`, and the light and dark color variables in `src/skin.css`. Some dashboard graphics use their own colors. Check both appearances in the preview before installing. Keep custom builds separate from the official feed so a stock update won't overwrite them.
+- **Style** lets you select light, dark or system mode, six accent presets or a custom color, compact or comfortable spacing, and reduced motion.
+- **Brand** changes the sidebar name, subtitle and logo. Choose waves, a plain background or your own image for the router card. Use a PNG, JPEG or WebP up to 3 MB. The router hostname and project credits stay intact.
+- **Layout** sets the landing page and traffic graph window. Drag dashboard cards, move them with the arrows, or uncheck one to hide it. Keep at least one visible. The live graph collects samples while the page is open.
+- **Files** exports and imports a JSON copy of your design. To go back to the defaults choose **Reset** and **Save changes**.
+
+Preferences stay in this browser at this router address. Export a copy before clearing browser data or moving to another browser. For individual device labels and icons, open **Devices**, select a device and choose **Customize**. Those labels stay separate from the exported design.
 
 ## Installation
 
 Test target: ASUS RT-AX52 on OpenWrt 25.12.6 with LuCI Bootstrap. The APK is architecture-independent. Compatibility on other devices needs testing. This package does not support older opkg releases or stock vendor firmware. Back up your configuration, keep Bootstrap installed and verify SSH access before switching themes.
 
 1. Download the ZIP from [Releases](https://github.com/Avaxerrr/luci-theme-selah/releases). Extract it on your PC. Open `Selah.html` to preview with fictional data. Never flash the APK as firmware.
-2. For v1, use the [standalone installer](https://github.com/Avaxerrr/luci-theme-selah/releases/download/v1/install.sh) in place of the copy inside the ZIP. It isolates the APK check from unrelated cached feeds. Its SHA-256 is `5d7d71b9b17edb40b5b32c63485e5cc8b3b5d25597e902ebcafbf8b5c3bbea93`. Confirm the signing public key SHA-256 through a trusted channel. Review `install.sh` before running it as root. Copy only the script, the APK and `selah.pub.pem` to a new temporary directory on the router over SSH.
+2. Confirm the signing public key SHA-256 through a trusted channel. Review `install.sh` before running it as root. Copy only the script, the APK and `selah.pub.pem` to a new temporary directory on the router over SSH.
 3. From that directory, select **one** method. The script checks compatibility, disk space and the signature, then simulates the install and asks for approval.
    - `sh install.sh --once` uses a temporary key for this installation.
    - `sh install.sh --feed` also installs a system-wide trusted key and a repository for future updates. Trust is not restricted to Selah.
@@ -46,7 +51,7 @@ uci set luci.main.mediaurlbase='/luci-static/bootstrap'
 uci commit luci
 ```
 
-To uninstall after switching, run `apk del luci-theme-selah`. If you used the Selah feed, also remove its two files `/etc/apk/repositories.d/selah.list` and `/etc/apk/keys/selah.pub.pem` to revoke trust. To roll back, remove the newer theme after switching to Bootstrap, verify the previous signed release and use its standalone installer. No previous public release exists for v1.
+To uninstall after switching, run `apk del luci-theme-selah`. If you used the Selah feed, also remove its two files `/etc/apk/repositories.d/selah.list` and `/etc/apk/keys/selah.pub.pem` to revoke trust. To roll back, remove the newer theme after switching to Bootstrap, verify the previous signed release and use its standalone installer. For [v1](https://github.com/Avaxerrr/luci-theme-selah/releases/tag/v1), use the corrected standalone script linked in its release notes.
 
 ## Development
 

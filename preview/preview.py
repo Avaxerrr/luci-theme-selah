@@ -33,6 +33,16 @@ overview=status('System',cells(['Hostname|OpenWrt','Model|ASUS RT-AX52','Archite
 overview+=status('Memory',cells([['Total available',bar(57,'146 MiB of 256 MiB')],['Used',bar(43,'110 MiB of 256 MiB')]]))
 overview+=status('Storage',cells([['Disk space',bar(21,'21 MiB of 100 MiB')]]))
 overview+=status('Network','<div class="network-status-table">IPv4 Upstream · DHCP client · WAN</div>'+cells([['Active Connections',bar(7,'1,147 / 16,384')]]))
+clock='<div class="cbi-value"><label class="cbi-value-title">Local Time</label><div class="cbi-value-field"><input readonly type="text" id="localtime" value="May 12, 2026, 2:30:00 PM UTC"><br><span class="control-group">'+btn('Sync with browser','apply')+' '+btn('Sync with NTP-Server','apply')+'</span></div></div>'
+keys='<div class="cbi-dynlist"><div class="add-item"><input class="cbi-input-text" type="text" placeholder="Paste or drag SSH key file…" disabled>'+btn('Add key')+'</div></div>'
+def rule(match,action):
+    def badges(labels):
+        return ''.join('<span class="ifacebadge">'+label+'</span>' for label in labels)
+    return '<tr class="tr"><td class="td" style="width:60%">'+badges(match)+'</td><td class="td" style="width:40%">'+badges([action])+'</td></tr>'
+rules='<div class="nft-chain cbi-section"><h4>Rule container chain “input_wan”</h4><table class="nft-rules table cbi-section-table"><tr class="tr table-titles"><th class="th" style="width:60%">Rule matches</th><th class="th" style="width:40%">Rule actions</th></tr>'
+rules+=rule(['#','403 B','<em>Address family</em> is <strong>IPv4</strong>','<em>UDP destination port</em> is <strong>68</strong>'],'Accept packet')
+rules+=rule(['#','10.4 MB','<em>ICMPv6 type</em> in set <div class="nft-set cbi-tooltip-container">{ <span class="nft-set-items"><strong>destination-unreachable, time-exceeded, echo-request, echo-reply, nd-router-solicit, nd-router-advert</strong></span> }</div>','At most <strong>1000 packets per second</strong>, burst of <strong>5 packets</strong>'],'Accept packet')
+rules+=rule(['<em>Any packet</em>'],'Continue in <strong>reject_from_wan</strong>')+'</table></div>'
 leases=[];stations=[]
 for i,(name,ip,signal) in enumerate([('Desktop PC',131,-49),('Laptop',132,-61),('iPhone',133,-58),('Garden relay',134,-47),('Printer',135,None)]):
     mac='02:00:00:00:01:0'+str(i)
@@ -46,15 +56,15 @@ overview+=status('Wireless','<div class="network-status-table">'+cells(['Home|2.
 pages={
 'admin_status/index':overview,
 'status/routes':displayTable('Active IPv4 Routes','Network|Target|Gateway|Metric','wan|0.0.0.0/0|192.0.2.1|0','lan|192.168.42.0/24|On link|0')+displayTable('Active IPv6 Routes','Network|Target|Gateway','lan|fd00::/64|On link'),
-'status/nftables':displayTable('Table inet fw4','Chain|Type|Hook|Policy','input|filter|input|drop','forward|filter|forward|drop','output|filter|output|accept'),
+'status/nftables':displayTable('Table inet fw4','Chain|Type|Hook|Policy','input|filter|input|drop','forward|filter|forward|drop','output|filter|output|accept')+rules,
 'status/syslog':section('System Log', '<pre>18:42:38 daemon.info dnsmasq  DHCP lease renewed\n18:42:40 daemon.notice netifd  Interface wan is up</pre>'),
 'status/dmesg':section('Kernel Log','<pre>[    0.00] Booting Linux\n[   12.85] Ethernet link up · 1000 Mbps</pre>'),
 'status/processes':displayTable('Running processes','PID|Owner|Command|CPU|Memory','1|root|procd|0%|0.6%','1221|dnsmasq|dnsmasq|0.2%|1.2%','1452|root|uhttpd|0%|0.8%'),
 'status/channel_analysis':section('Channel analysis',tabs({'2.4 GHz':cells(['1|Home|−62 dBm','6|Nearby AP|−80 dBm'],'Channel|SSID|Signal'),'5 GHz':cells(['36|Home 5G|−50 dBm'],'Channel|SSID|Signal')})),
-'system/system':section('System properties',tabs({'General Settings':fields('Hostname:OpenWrt;Timezone:Asia Manila/UTC'),'Logging':fields('System log buffer size:128;External system log server:'),'Time Synchronization':fields('Enable NTP client:on;Provide NTP server:off'),'Language and Style':fields('Language:Auto/English;Design:Selah/Bootstrap/BootstrapDark/BootstrapLight')})),
+'system/system':section('System properties',tabs({'General Settings':clock+fields('Hostname:OpenWrt;Timezone:UTC/London'),'Logging':fields('System log buffer size:128;External system log server:'),'Time Synchronization':fields('Enable NTP client:on;Provide NTP server:off'),'Language and Style':fields('Language:Auto/English;Design:Selah/Bootstrap/BootstrapDark/BootstrapLight')})),
 'system/password':section('Router Password','<p>Credential fields are unavailable in this offline preview.</p>'+fields('Password:••••••••;Confirmation:••••••••')),
 'system/dropbear':section('Dropbear instance',fields('Interface:LAN/Unspecified;Port:22;Password authentication:on;Allow root logins with password:on')),
-'system/sshkeys':section('SSH-Keys','<p>No sample keys installed.</p>'+btn('Add key','add')),
+'system/sshkeys':section('SSH-Keys','<p>No public keys present yet.</p>'+keys),
 'system/uhttpd':section('HTTP(S) Access',fields('HTTP listeners:0.0.0.0:80;HTTPS listeners:0.0.0.0:443;Redirect to HTTPS:off')),
 'system/repokeys':section('Repository public keys',fields('Key file:OpenWrt release key')+btn('Upload key')),
 'package-manager':section('Software',bar(21,'79 MiB free')+fields('Filter:luci')+btn('Update lists','action'))+displayTable('Installed packages','Name|Version|Description','luci-base|26.288|LuCI core','luci-theme-bootstrap|26.288|Bootstrap theme'),
