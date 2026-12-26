@@ -2,6 +2,7 @@
 
 Select **Personalize** on the toolbar or search for **customize** with Ctrl+K to preview your own logo, name, subtitle, accent color and router card background. Pick your preferred spacing, motion, landing page and traffic window. Reorder or hide dashboard cards, then export your preferences to use in another browser.
 
+- Personalize the login screen with three local landscape illustrations, your own artwork, colors and a welcome message. Search for **login** to open the editor.
 - The router illustration now has a side-mounted left antenna.
 - Live updates now has a full-width pause button and an amber resume state. The horizontal scrollbar is gone.
 - Sidebar rows have breathing room on hover and a dedicated scrollbar gutter.

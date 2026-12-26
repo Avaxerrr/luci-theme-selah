@@ -36,13 +36,22 @@
     const mode=previewDesign?.mode||prefs.color;
     root.dataset.darkmode = String(mode === 'auto' ? system.matches : mode === 'dark');
     applyDesign(previewDesign||prefs.design);
+    loginColors(previewDesign||prefs.design);
   }
+  // LOGIN
   color();
   system.addEventListener('change', color);
 
   const menu = document.querySelector('header #topmenu');
   const main = document.getElementById('maincontent');
-  if (!menu || !main) return; // Login uses the stock handlers.
+  if (!menu || !main) {
+    // Bootstrap creates its dialog asynchronously on a blank login page.
+    if(!brandLogin()){
+      const observer=new MutationObserver(()=>{if(brandLogin())observer.disconnect()});
+      observer.observe(document.body,{childList:true,subtree:true});
+    }
+    return;
+  }
   const header = menu.closest('header');
   const body = document.body;
   const basic = new Set(['status/overview','status/realtime','network/network','network/wireless','network/dhcp','network/diagnostics','system/system','system/flash','system/reboot']);
@@ -263,11 +272,12 @@
       function draw(){
         list.replaceChildren();pos=-1;q.removeAttribute('aria-activedescendant');
         const words=q.value.trim().toLowerCase().split(/\s+/);
+        const loginMatch=/\b(login|log in|sign in|signin|sign-in|welcome)\b/.test(words.join(' '));
         const designTerms='personalize personalisation personalization personalise selah customize customization customise customisation theme appearance design brand branding name sidebar logo image wallpaper background colour color colors colours accent palette style dark light mode spacing compact motion dashboard layout cards landing preferences settings';
-        if(q.value.trim()&&words.every(w=>designTerms.includes(w))){
+        if(loginMatch||(q.value.trim()&&words.every(w=>designTerms.includes(w)))){
           const a=el('a','sl-link sp-result');a.href='#';
-          a.append(el('span','sl-label','Personalize Selah'),el('small','','Appearance'));
-          a.onclick=e=>{e.preventDefault();customize()};
+          a.append(el('span','sl-label',loginMatch?'Login screen':'Personalize Selah'),el('small','',loginMatch?'Personalize Selah':'Appearance'));
+          a.onclick=e=>{e.preventDefault();customize(loginMatch?'Login':'Style')};
           list.append(a);
         }
         const candidates=[...items,...children];

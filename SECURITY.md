@@ -8,7 +8,7 @@ Selah v1.1 targets LuCI Bootstrap on OpenWrt 25.12. The theme runs in the admini
 
 The package registers a theme using UCI and serves local assets. It adds no privileged daemon or RPC endpoint. The dashboard reads LuCI status and network data. Opening About can request system board information. Browser preferences and custom device labels are stored in local storage. No credentials belong there.
 
-The personalization editor resizes and re-encodes local PNG, JPEG and WebP images in your browser. It accepts no remote image links or SVG uploads. A preferences export includes your chosen text and images in plain form. Review it before sharing. It excludes device labels, favorites, network configuration and consent to update checks. Imports are validated against the theme settings and take effect locally when saved.
+The personalization editor resizes and re-encodes local PNG, JPEG and WebP images in your browser. It accepts no remote image links or SVG uploads. Login artwork and text are visible before sign-in in the same browser profile. Avoid sensitive details. The theme leaves the native LuCI login form and its event handlers intact. A preferences export includes your chosen text and images in plain form. Review it before sharing. It excludes device labels, favorites, network configuration and consent to update checks. Imports are validated against the theme settings and take effect locally when saved.
 
 ## Updates and trust
 

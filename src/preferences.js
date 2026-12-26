@@ -19,15 +19,27 @@
   }
   const landings={home:'Overview',devices:'Devices',map:'Network map',traffic:'Traffic',detail:'Detailed view'};
   const accents={Teal:'#007563',Ocean:'#1872da',Iris:'#7654dc',Rose:'#c33168',Amber:'#bf670e',Forest:'#268246'};
+  const loginDefaults=()=>({
+    loginLayout:'split',loginScene:'auto',loginMode:'match',loginAccent:'',
+    loginFrom:'#176d71',loginTo:'#202447',loginName:'',welcome:'',loginLogo:'',loginWall:''
+  });
   const defaults=()=>({name:'',subtitle:'',logo:'',wall:'',accent:accents.Teal,compact:false,reduced:false,
-    backdrop:'waves',landing:'home',duration:300,order:[...cardIds],hidden:[]});
+    backdrop:'waves',landing:'home',duration:300,order:[...cardIds],hidden:[],...loginDefaults()});
   const imageOK=(value,logo)=>typeof value==='string'&&value.length<360000&&(!value||
     (logo?/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/:/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/).test(value));
   const validText=(v,n)=>typeof v==='string'&&v.length<=n&&!/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(v);
   function readDesign(d,strict=false){
     const ids=v=>Array.isArray(v)&&v.length<=cardIds.length&&new Set(v).size===v.length&&v.every(k=>cardIds.includes(k));
-    if(d&&validText(d.name,32)&&validText(d.subtitle,48)&&imageOK(d.logo,true)&&imageOK(d.wall,false)&&
-       typeof d.accent==='string'&&/^#[0-9a-f]{6}$/i.test(d.accent)&&typeof d.compact==='boolean'&&typeof d.reduced==='boolean'&&
+    const hex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+    // Earlier designs have no login fields. Preserve the rest of their settings.
+    if(d&&typeof d==='object'&&!Array.isArray(d))d={...loginDefaults(),...d};
+    if(d&&['split','center','minimal'].includes(d.loginLayout)&&
+       ['auto','dawn','dusk','midnight','solid','gradient','image'].includes(d.loginScene)&&
+       ['match','light','dark'].includes(d.loginMode)&&(d.loginAccent===''||hex(d.loginAccent))&&
+       hex(d.loginFrom)&&hex(d.loginTo)&&validText(d.loginName,32)&&validText(d.welcome,100)&&
+       imageOK(d.loginLogo,true)&&imageOK(d.loginWall,false)&&(d.loginScene!=='image'||d.loginWall)&&
+       validText(d.name,32)&&validText(d.subtitle,48)&&imageOK(d.logo,true)&&imageOK(d.wall,false)&&
+       hex(d.accent)&&typeof d.compact==='boolean'&&typeof d.reduced==='boolean'&&
        ['waves','plain','image'].includes(d.backdrop)&&(d.backdrop!=='image'||d.wall)&&Object.keys(landings).includes(d.landing)&&
        [60,300,900].includes(d.duration)&&ids(d.order)&&d.order.length===cardIds.length&&ids(d.hidden)&&d.hidden.length<cardIds.length){
       return Object.fromEntries(Object.keys(defaults()).map(k=>[k,Array.isArray(d[k])?[...d[k]]:d[k]]));

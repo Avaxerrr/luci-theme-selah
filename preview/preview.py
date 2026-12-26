@@ -167,11 +167,13 @@ for(const [path,title] of Object.entries(demoTitles)){
 window.L={url:(...parts)=>'#/'+parts.join('/'),require:async()=>({menu:{load:async()=>tree,getChildren:n=>Object.values(n.children)}})}
 </script><script>'''+versioned(Path('preview/sample.js'))+'''</script><script>'''+script+'''</script><script>
 function openPersonalization(){
- if(location.hash!=='#personalize')return
+ const login=location.hash==='#personalize-login'
+ if(!login&&location.hash!=='#personalize')return
  const btn=document.querySelector('.sp-direct')
  if(!btn)return
  history.replaceState(null,'','#/admin/status/overview?selah=home')
  btn.click()
+ if(login)document.querySelector('.sp-tabs [data-page="Login"]')?.click()
 }
 window.addEventListener('hashchange',openPersonalization)
 openPersonalization()

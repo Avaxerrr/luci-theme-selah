@@ -14,6 +14,7 @@ Select **Personalize** beside **Search settings** on wide screens, or search for
 
 - **Style** lets you select light, dark or system mode, six accent presets or a custom color, compact or comfortable spacing, and reduced motion.
 - **Brand** changes the sidebar name, subtitle and logo. Choose waves, a plain background or your own image for the router card. Use a PNG, JPEG or WebP up to 3 MB. The router hostname and project credits stay intact.
+- **Login** previews the sign-in screen without logging out. Choose a split, centered or minimal layout. Auto uses Dawn in light mode and Midnight in dark mode. You can also choose Dusk, a solid color, a gradient or a local image. The login logo, display name, accent and appearance follow the dashboard unless overridden. Anyone using the same browser profile and router address can see your welcome message and artwork before signing in.
 - **Layout** sets the landing page and traffic graph window. Drag dashboard cards, move them with the arrows, or uncheck one to hide it. Keep at least one visible. The live graph collects samples while the page is open.
 - **Files** exports and imports a JSON copy of your design. To go back to the defaults choose **Reset** and **Save changes**.
 
