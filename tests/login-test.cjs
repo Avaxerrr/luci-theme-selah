@@ -15,7 +15,12 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   const open=async()=>{await p.keyboard.press('Control+k');await p.fill('.sl-query','login');await p.press('.sl-query','Enter');await p.waitForSelector('.lg-sample')}
   const shot=name=>p.screenshot({path:name+'.png',animations:'disabled'})
   const loggedOut=async()=>{await p.click('.sl-out a');await p.waitForSelector('.modal.login .lg-identity')}
-  const back=async()=>{await p.click('#enter');await p.waitForSelector('.sd-hero')}
+  const back=async()=>{
+    await p.click('#enter')
+    // The dashboard can still be visible behind the login overlay until hashchange.
+    // Ctrl+K only becomes available once the overlay is gone.
+    await p.waitForSelector('body:not(.modal-overlay-active) .sd-hero')
+  }
   const fits=async()=>{
     const over=await p.evaluate(()=>[...document.querySelectorAll('html,dialog[open],.sp-stage,.sp-tabs,.sp-form,.sp-root,.lg-example,.modal.login,#modal_overlay')].filter(x=>x.clientWidth&&x.scrollWidth>x.clientWidth+1).map(x=>x.className+' '+x.scrollWidth+'/'+x.clientWidth))
     assert.deepEqual(over,[])
