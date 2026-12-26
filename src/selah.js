@@ -82,7 +82,7 @@
   };
   const extras = {
     'network/network':'internet wan lan ipv4 ipv6 bridge vlan devices',
-    'network/wireless':'wifi wi-fi ssid channels width radio password',
+    'network/wireless':'wifi wi-fi ssid channels width radio password restart rescan networks guest hotspot',
     'network/firewall':'port forwarding rules nat zones',
     'network/dhcp':'addresses static leases clients',
     'system/admin':'management',
@@ -262,81 +262,10 @@
           }
         }
         updateTrail(current());
+        searchIndex=null;refreshSearch?.();
       }catch{/* Top-level navigation still works on other LuCI builds. */}
     }
-    function search(){
-      if(dlg.open||body.classList.contains('modal-overlay-active'))return;
-      open(false);
-      const q=el('input','sl-query'),list=el('div','sl-matches');
-      q.type='search';q.placeholder='Search pages, tabs or settings';q.autocomplete='off';q.setAttribute('aria-label','Search settings');
-      q.setAttribute('role','combobox');q.setAttribute('aria-expanded','true');q.setAttribute('aria-autocomplete','list');
-      list.id='sl-search-results';q.setAttribute('aria-controls',list.id);list.setAttribute('role','listbox');
-      show('Find a setting',q,list);
-      let pos=-1;
-      function draw(){
-        list.replaceChildren();pos=-1;q.removeAttribute('aria-activedescendant');
-        const words=q.value.trim().toLowerCase().split(/\s+/);
-        const query=words.join(' ');
-        if(/^(?:selah |take a )?(?:tour|walkthrough|tutorial|guide|onboarding|get started|getting started)$/.test(query)){
-          const a=el('a','sl-link sp-result');a.href='#';
-          a.append(el('span','sl-label','Take a tour'),el('small','','Selah'));
-          a.onclick=e=>{e.preventDefault();tour()};list.append(a);
-        }
-        const loginMatch=/\b(login|log in|sign in|signin|sign-in|welcome)\b/.test(words.join(' '));
-        const widgetMatch=/\bwidgets?\b/.test(query);
-        const designTerms='personalize personalisation personalization personalise selah customize customization customise customisation theme appearance design brand branding name sidebar logo image wallpaper background colour color colors colours accent palette style dark light mode spacing compact motion dashboard layout cards landing preferences settings widgets presets position';
-        if(loginMatch||widgetMatch||(q.value.trim()&&words.every(w=>designTerms.includes(w)))){
-          const a=el('a','sl-link sp-result');a.href='#';
-          a.append(el('span','sl-label',loginMatch?'Login screen':widgetMatch?'Dashboard widgets':'Personalize Selah'),el('small','',loginMatch?'Personalize Selah':'Appearance'));
-          const tab=loginMatch?'Login':widgetMatch?'Widgets':/\b(layout|landing|cards?)\b/.test(query)?'Layout':
-            /\b(brand|branding|logo|wallpaper|background|subtitle)\b/.test(query)?'Brand':'Style';
-          a.onclick=e=>{e.preventDefault();customize(tab)};
-          list.append(a);
-        }
-        const candidates=[...items,...children];
-        const matches=candidates.filter(v=>words.every(w=>(v.name+' '+v.group+' '+(v.child?'':extras[v.id]||'')).toLowerCase().includes(w)));
-        matches.sort((a,b)=>Number(b.name.toLowerCase().includes(words.join(' ')))-Number(a.name.toLowerCase().includes(words.join(' '))));
-        if(q.value.trim()&&view){
-          for(const title of view.querySelectorAll('.cbi-value-title')){
-            const name=title.textContent.trim();
-            if(!title.getClientRects().length||!name||!words.every(word=>name.toLowerCase().includes(word)))continue;
-            const a=el('a','sl-link');a.href='#';
-            a.append(el('span','sl-label',name),el('small','','On this page'));
-            a.onclick=e=>{
-              e.preventDefault();dlg.close();
-              const target=title.closest('.cbi-value')||title;
-              target.scrollIntoView({block:'center'});
-              target.querySelector('input:not([type=hidden]),select,textarea')?.focus({preventScroll:true});
-            };
-            list.append(a);
-          }
-        }
-        const recent=!q.value.trim()?recentPages():[];
-        if(recent.length){
-          list.append(el('div','sl-kicker','Recently visited'));
-          for(const it of recent)list.append(link(it,true));
-          list.append(el('div','sl-kicker','All pages'));
-        }
-        for(const it of matches){
-          if(recent.includes(it))continue;
-          const a=link(it,true);a.append(el('small','',it.group));list.append(a);
-        }
-        if(!list.children.length)list.append(el('p','sl-explain','No matching pages or visible fields.'));
-        list.querySelectorAll('a').forEach((a,i)=>{a.id='sl-result-'+i;a.setAttribute('role','option')});
-      }
-      q.oninput=draw;
-      q.onkeydown=ev=>{
-        const links=list.querySelectorAll('a');
-        if(!links.length)return;
-        if(ev.key==='Enter'){ev.preventDefault();links[Math.max(pos,0)].click();return}
-        if(!['ArrowUp','ArrowDown'].includes(ev.key))return;
-        ev.preventDefault();links[pos]?.classList.remove('sl-selected');links[pos]?.removeAttribute('aria-selected');
-        pos=ev.key==='ArrowDown'?(pos+1)%links.length:(pos<=0?links.length-1:pos-1);
-        links[pos].classList.add('sl-selected');links[pos].setAttribute('aria-selected','true');
-        q.setAttribute('aria-activedescendant',links[pos].id);links[pos].scrollIntoView({block:'nearest'});
-      };
-      draw();q.focus();
-    }
+    // SEARCH
 
     let drawerOwnsInert=false;
     function open(want) {
@@ -428,7 +357,7 @@
     // UPDATES
     // NATIVE LAYOUT
     if(view)attachGuide(view);
-    indexTabs();
+    indexTabs().then(resumeJump);
     // DASHBOARD
     mobile.addEventListener('change',()=>{open(false);update()});
     document.addEventListener('keydown',ev=>{
@@ -436,7 +365,7 @@
       if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();search()}
       if(ev.key==='Escape'&&body.classList.contains('sl-open')){open(false);mobileToggle.focus()}
     });
-    window.addEventListener('hashchange',()=>{toast.hidden=true;open(false);update()});
+    window.addEventListener('hashchange',()=>{toast.hidden=true;open(false);update();resumeJump()});
   }
   if(menu.querySelector('a'))enhance();
   else {

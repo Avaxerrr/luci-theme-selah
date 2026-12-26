@@ -38,6 +38,9 @@ for(const file of fs.readdirSync(menuDir)){
     menuTree.children.admin.children.network.satisfied=false
     menuTree.children.admin.children.system.children.admin.children.dropbear.satisfied=false
    }
+   menuTree.children.admin.children.system.children.admin.children.example={
+    title:'Example add-on',satisfied:!restricted,children:{},action:{type:'view',path:'example/index'}
+   }
    const baseclass={extend:x=>x}
    const E=(tag,attrs,children)=>{
     if(Array.isArray(tag))return document.createDocumentFragment()
@@ -67,6 +70,12 @@ for(const file of fs.readdirSync(menuDir)){
  if(!restricted)assert.equal(await page.locator('.sl-matches a').getAttribute('href'),'/cgi-bin/luci/admin/network/firewall/forwards')
  await page.fill('.sl-query','SSH Access')
  assert.equal(await page.locator('.sl-matches a').count(),restricted?0:1)
+ for(const term of ['change wifi password','static ip for device','block a device','ssh port','Example add-on']){
+   await page.fill('.sl-query',term)
+   const count=await page.locator('.sl-matches a').count()
+   assert(restricted?count===0:count>0,term+' restricted='+restricted+' count='+count)
+ }
+ if(!restricted)assert.equal(await page.locator('.sl-matches a').first().getAttribute('href'),'/cgi-bin/luci/admin/system/admin/example')
  await page.keyboard.press('Escape')
  assert.deepEqual(errors,[])
  console.log(restricted?'Restricted menu passed':'Full Bootstrap menu passed')

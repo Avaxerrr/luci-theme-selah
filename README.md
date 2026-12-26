@@ -9,11 +9,11 @@ A lightweight theme for OpenWrt LuCI by [@Avaxerrr](https://github.com/Avaxerrr)
 
 **[Try the demo](https://avaxerrr.github.io/luci-theme-selah/) · [Download a release](https://github.com/Avaxerrr/luci-theme-selah/releases/latest)**
 
-[Install](#installation) · [Upgrade](#updates) · [Personalize](#personalization) · [FAQ](#faq) · [Recover](#recovery-and-removal) · [Security](SECURITY.md)
+[Install](#installation) · [Upgrade](#updates) · [Search](#find-a-setting) · [Personalize](#personalization) · [FAQ](#faq) · [Recover](#recovery-and-removal) · [Security](SECURITY.md)
 
 ![Selah in dark mode showing WAN traffic, Wi-Fi networks and devices](https://raw.githubusercontent.com/Avaxerrr/luci-theme-selah/main/assets/dashboard.png)
 
-### A closer look at v1.1
+### A closer look at Selah
 
 | Style presets | Login screen | Mobile dashboard |
 | :---: | :---: | :---: |
@@ -25,7 +25,7 @@ The screenshots use fictional data. The demo follows the latest published releas
 
 | Environment | What to expect |
 | --- | --- |
-| ASUS RT-AX52, OpenWrt 25.12.6 and LuCI Bootstrap | v1 has run on this hardware. v1.1 has been tested with simulated data and package installation tests. |
+| ASUS RT-AX52, OpenWrt 25.12.6 and LuCI Bootstrap | Selah v1 and a local build of v1.1 have run on this hardware. Browser and package tests also use simulated data. |
 | Other routers with OpenWrt 25.12, APK and LuCI Bootstrap | The package is architecture-independent. Individual models and third-party LuCI apps may differ. |
 | Older opkg releases or stock vendor firmware | Unsupported. |
 
@@ -65,6 +65,14 @@ Choose **About → Check for updates** to see whether a newer release is availab
 
 Refresh LuCI and confirm the installed version in **About**.
 
+## Find a setting
+
+Press **Ctrl+K** or tap **Search settings**. Try **change Wi-Fi password**, **change DNS**, **block a device**, **static IP for device** or **update firmware**. Use the arrow keys and Enter to open a result. Escape closes search.
+
+Selah ranks authorized pages, tabs, common tasks and fields on the current page. It handles common spelling mistakes and opens the relevant form tab when available. If a network or interface needs to be chosen, use the highlighted **Edit** control. You still choose the target and review any changes.
+
+Search runs in your browser. It uses a built-in English index and the menu LuCI provides for your account. Installed apps with menu entries appear automatically. To find an unindexed field in an add-on, open its page and search again. Hardware, permissions and current settings can affect which fields appear.
+
 ## Personalization
 
 Select **Personalize** beside **Search settings** on wide screens, or open the appearance menu and choose **Personalize Selah**. Press **Ctrl+K** and search for **tour** for a five-step introduction. Try changes in the preview, then select **Save changes** to keep them.
@@ -94,7 +102,7 @@ Press Escape to close an enlarged preview and keep your draft. Reset one section
 
 **Does Selah add load to the router?** The dashboard reuses LuCI status data. The optional cards add no polling or background service. The browser draws the charts and collects traffic samples while the page is open.
 
-**Will it survive a firmware upgrade?** Switch to Bootstrap before upgrading firmware. Check compatibility and reinstall Selah if needed afterward. Keep a design export as a backup.
+**Will it survive a firmware upgrade?** Save the signed ZIP and a design export, back up the router and switch to Bootstrap first. Official images may omit third-party packages. If Attended Sysupgrade lists `luci-theme-selah` but cannot build it, remove it from the requested image in advanced mode. Keep Bootstrap in the image. After upgrading, confirm compatibility and reinstall Selah if needed. Check the feed and key if you used the feed.
 
 **Can I go back to the stock theme?** Yes. Select Bootstrap under **Language and Style**, save and refresh. You can leave Selah installed or remove it using the steps below.
 

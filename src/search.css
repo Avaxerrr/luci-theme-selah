@@ -1,0 +1,27 @@
+.sl-ready .sl-dialog:has(.sl-query){width:min(610px,94vw)}
+.sl-ready .sl-try{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.sl-ready .sl-try[hidden]{display:none}
+.sl-ready .sl-try .sl-example{padding:6px 10px;border:1px solid var(--rule);border-radius:20px;background:var(--card);color:var(--sub);font-size:12px}
+.sl-ready .sl-try .sl-example:hover{background:var(--wash);color:var(--green)}
+.sl-ready .sl-matches{scrollbar-gutter:stable;padding-right:4px;overscroll-behavior:contain}
+.sl-ready .sl-matches .sl-search-hit{align-items:center;min-width:0;gap:12px;padding:11px 13px}
+.sl-ready .sl-matches .sl-search-hit.sl-selected{background:var(--wash);color:var(--green)}
+.sl-ready .sl-matches .sl-search-hit:before{width:18px;height:18px}
+.sl-ready .sl-matches .sl-setting-hit:before{--glyph:url(icons/sliders-horizontal.svg)}
+.sl-ready .sl-matches .sl-search-hit>.sl-chevron-right{width:15px;height:15px;margin-left:auto}
+.sl-hit-copy{display:grid;min-width:0;gap:3px}
+.sl-ready .sl-matches .sl-hit-copy small{text-align:left;margin:0;line-height:1.5;overflow-wrap:anywhere}
+.sl-ready .sl-hit-copy .sl-label{font-weight:740;white-space:normal;overflow-wrap:anywhere}
+.sl-search-status{padding-top:12px;margin-top:10px;border-top:1px solid var(--rule);font-size:12px;color:var(--faint)}
+.sl-ready .sl-found{outline:2px solid var(--green)!important;outline-offset:2px;border-radius:9px;background-color:var(--wash);scroll-margin-block:70px}
+.sl-ready .sl-direction{display:flex;align-items:center;gap:12px;margin:12px 0 16px;padding:14px;color:var(--green);background:var(--wash);border-radius:12px}
+.sl-direction div{display:grid;gap:3px;font-size:13px}
+.sl-direction div span{color:var(--sub)}
+.sl-ready .sl-direction button{display:grid;place-items:center;cursor:pointer;border:0;color:var(--sub);background:none;margin-left:auto}
+@media(max-width:600px){
+ .sl-ready .sl-matches .sl-search-hit{padding:10px;gap:9px}
+ .sl-ready .sl-matches .sl-hit-copy small{font-size:11px}
+ .sl-ready .sl-try .sl-example{font-size:11px;padding:6px 8px}
+ .sl-search-status{font-size:11px}
+}
+@media(max-height:550px){.sl-ready .sl-try{display:none}.sl-ready .sl-matches{max-height:40dvh}}

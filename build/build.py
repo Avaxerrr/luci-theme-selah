@@ -42,12 +42,13 @@ skin+='\n'+Path('src/native.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/personal.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/login.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/extras.css').read_text(encoding='utf8')
+skin+='\n'+Path('src/search.css').read_text(encoding='utf8')
 skin+='\n:root{--selah-revision:'+revision+'}'
 script=script.replace('    // NATIVE LAYOUT',Path('src/native.js').read_text(encoding='utf8'))
 script=script.replace('    // NAVIGATION HELPERS',Path('src/polish.js').read_text(encoding='utf8'))
 script=script.replace('    // DASHBOARD',Path('src/dashboard.js').read_text(encoding='utf8'))
 script=script.replace('    // UPDATES',Path('src/updates.js').read_text(encoding='utf8')).replace('__SELAH_VERSION__',version)
-for part in ['preferences','login','personal','tour']:
+for part in ['preferences','login','personal','tour','search']:
     script=script.replace('// '+part.upper(),Path('src/'+part+'.js').read_text(encoding='utf8'))
 write(media/'selah.js',script)
 tpl=Path('staging/usr/share/ucode/luci/template/themes/selah')

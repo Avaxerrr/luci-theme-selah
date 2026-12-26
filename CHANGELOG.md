@@ -1,27 +1,20 @@
-## Make Selah your own
+## Find settings from anywhere in LuCI
 
-Selah v1.1 lets you change the dashboard and sign-in screen from **Personalize**. Start with a preset, preview it on desktop and phone, then save the design in your browser. The router’s hostname and LuCI sign-in process stay the same.
+Selah v1.2 adds ranked, typo-tolerant search. Open **Search settings** or press **Ctrl+K** and try “change Wi-Fi password”, “static IP for device” or “block a device”.
 
-### New in v1.1
+- Jump to a matching page, tab or field. Selah highlights the result and guides you to the editor when a network or interface needs to be chosen.
+- Search uses your authorized LuCI menu, the current page and a built-in English list of common tasks. It sends no queries to a server. Search can find installed apps by menu name. Open an app to search fields outside the built-in list.
 
-- **Six style presets** combine color, spacing and login artwork. Choose your own name, logo, accent and background, or customize the sign-in screen separately with three layouts and six landscapes.
-- **Three optional dashboard cards** show WAN totals, the weakest Wi-Fi signals and DHCP leases. They start hidden and use existing LuCI data. Choose your landing page, reorder cards and set the traffic graph window.
-- **A five-step tour** explains navigation, search and the dashboard. Press **Ctrl+K** and try `tour`, `widgets` or `login` to jump straight in.
-- **Portable designs** let you export your preferences and import them in another browser. Review the JSON before sharing. It includes your text, logos and active backgrounds.
+### Firmware alerts and navigation
 
-### Improvements
+- **Review firmware update** opens Attended Sysupgrade. Clicking the title or version opens the same page. Opening it never starts a flash.
+- **Release notes**, **View details** and **Dismiss** have separate controls. The buttons wrap on narrow screens and the details toggle works with the keyboard.
+- **Home** now has a house icon and uses your accent color. Parent links are underlined, the current page is bold and redundant Overview labels are gone.
 
-- Live updates has a dedicated pause and resume button. The sidebar keeps the scrollbar clear of menu items.
-- Adjust image positioning, preview a phone layout and reset individual sections. Accent text adapts to the selected colors for readability.
-- The update checker now recognizes minor and patch releases.
+### Updating the theme
 
-### Fixes
+For OpenWrt 25.12 with LuCI Bootstrap. Refresh the package lists under **System → Software** and upgrade `luci-theme-selah` to `1.2-r1`, or use the signed ZIP with the [one-time installer](https://github.com/Avaxerrr/luci-theme-selah#installation). Refresh LuCI after installation. This release leaves your saved design intact.
 
-- Escape closes the enlarged login preview without losing edits. Closing the editor with unsaved changes prompts you first. Exports omit inactive backgrounds.
-- Long firewall rules wrap on small screens. Time sync, SSH key entry and diagnostics controls have more space. The router illustration now has matching outer antennas.
+Firmware upgrades are separate. Before upgrading OpenWrt, switch to Bootstrap and keep a copy of the Selah ZIP in case the new image omits third-party packages.
 
-### Installation and compatibility
-
-For OpenWrt 25.12 with LuCI Bootstrap and APK. Keep Bootstrap installed and confirm SSH access before switching. The v1.1 checks used simulated LuCI data and package installation tests. Hardware validation for this version is pending.
-
-[Installation guide](https://github.com/Avaxerrr/luci-theme-selah#installation) · [Recovery](https://github.com/Avaxerrr/luci-theme-selah#recovery-and-removal) · [Security](https://github.com/Avaxerrr/luci-theme-selah/blob/main/SECURITY.md) · [Previous release](https://github.com/Avaxerrr/luci-theme-selah/releases/tag/v1)
+[Update guide](https://github.com/Avaxerrr/luci-theme-selah#updates) · [Recovery](https://github.com/Avaxerrr/luci-theme-selah#recovery-and-removal) · [Previous release](https://github.com/Avaxerrr/luci-theme-selah/releases/tag/v1.1)
