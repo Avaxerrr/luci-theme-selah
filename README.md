@@ -58,7 +58,7 @@ The installer checks compatibility, available space, the key fingerprint and the
 
 ## Updates
 
-Choose **About → Check for updates** to see whether a newer release is available. Enable **Check daily in this browser** to have Selah check GitHub Pages when you open LuCI, at most once a day. You decide when to install an update.
+Select **Updates** in the footer or search for **Update center**. The OpenWrt section opens Attended Sysupgrade when your account has access. The Selah section checks for theme releases. You can also use **About → Check for updates**. Enable **Check daily in this browser** to have Selah check GitHub Pages when you open LuCI, at most once a day. You decide when to install an update.
 
 - **Package feed** — Open **System → Software**, refresh the package lists and review the upgrade for `luci-theme-selah`.
 - **One-time install** — Download the latest signed release ZIP and repeat the [installation steps](#installation) with `sh install.sh --once`.
@@ -70,6 +70,10 @@ Refresh LuCI and confirm the installed version in **About**.
 Press **Ctrl+K** or tap **Search settings**. Try **change Wi-Fi password**, **change DNS**, **block a device**, **static IP for device** or **update firmware**. Use the arrow keys and Enter to open a result. Escape closes search.
 
 Selah ranks authorized pages, tabs, common tasks and fields on the current page. It handles common spelling mistakes and opens the relevant form tab when available. If a network or interface needs to be chosen, use the highlighted **Edit** control. You still choose the target and review any changes.
+
+Suggestions include shortcuts for the current page and frequently used tasks. The clock icon marks frequent tasks. The tab remembers up to 32 selected guide IDs during the session. It does not save search text.
+
+On the dashboard, Devices, Network map and Traffic, search by hostname, custom label, IP or MAC address to open a device card. Results use the Wi-Fi and DHCP records already available on Overview. A lease alone does not confirm a live connection. From other pages, open **Devices** first.
 
 Search runs in your browser. It uses a built-in English index and the menu LuCI provides for your account. Installed apps with menu entries appear automatically. To find an unindexed field in an add-on, open its page and search again. Hardware, permissions and current settings can affect which fields appear.
 

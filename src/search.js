@@ -319,9 +319,20 @@
       const entry=settingIndex().find(x=>x.guide===data.key);
       if(entry&&current()?.id===entry.it.id&&(!entry.it.child||body.dataset.page==='admin-'+entry.id.replaceAll('/','-')))jump(entry);
     }
+    // Keep only IDs from the permitted guide catalog for the current tab.
+    const usageKey='selah.search.frequent';
+    function frequent(){
+      let ids;
+      try{ids=JSON.parse(sessionStorage.getItem(usageKey))}catch{}
+      const allowed=new Set(settingIndex().map(i=>i.guide).filter(Boolean));
+      return Array.isArray(ids)?ids.slice(0,32).filter(id=>allowed.has(id)):[];
+    }
     function resultLink(entry){
       const a=entry.row?el('a','sl-link'):link(entry.it,true);
       a.classList.add('sl-search-hit');
+      if(entry.guide)a.addEventListener('click',()=>{
+        try{sessionStorage.setItem(usageKey,JSON.stringify([entry.guide,...frequent()].slice(0,32)))}catch{}
+      });
       if(entry.row)a.href='#';
       const copy=el('span','sl-hit-copy');
       copy.append(el('span','sl-label',entry.name),el('small','',entry.path));
@@ -343,7 +354,7 @@
       if(dlg.open||body.classList.contains('modal-overlay-active'))return;
       cancelJump();open(false);
       const q=el('input','sl-query'),list=el('div','sl-matches');
-      q.type='search';q.maxLength=128;q.placeholder='Search settings or describe a task';q.autocomplete='off';q.setAttribute('aria-label','Search settings');
+      q.type='search';q.maxLength=128;q.placeholder='Find a setting, page or device';q.autocomplete='off';q.setAttribute('aria-label','Search settings');
       q.setAttribute('role','combobox');q.setAttribute('aria-expanded','true');q.setAttribute('aria-autocomplete','list');
       list.id='sl-search-results';q.setAttribute('aria-controls',list.id);list.setAttribute('role','listbox');
       const status=el('div','sl-search-status');status.setAttribute('role','status');
@@ -356,19 +367,44 @@
         if(!visible(t)&&!visible(tab))continue;
         local.push(searchable({name,row,path:'On this page'+(tab?' › '+fieldName(tab):'')}));
       }
-      show('Find a setting',q,examples,list,status);
+      const devicePage=items.find(i=>i.id==='selah/devices');
+      const hint=el('span','sl-device-hint','Looking for a device? ');
+      if(devicePage)hint.append(button('sl-example','Open Devices',()=>link(devicePage,true).click(),'Open Devices'));
+      show('Find a setting',q,examples,hint,list,status);
       let pos=-1;
+      const counts=new Map(),index=settingIndex(),suggestions=new Set();
+      for(const id of frequent())counts.set(id,(counts.get(id)||0)+1);
+      for(const [id,n] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,2)){
+        if(n>=2)suggestions.add(index.find(i=>i.guide===id).name);
+      }
+      const used=suggestions.size;
+      for(const i of index.filter(i=>i.guide&&i.it.id===current()?.id).slice(0,2))suggestions.add(i.name);
       for(const [route,term] of [['network/wireless','Wi-Fi password'],['network/network','WAN DNS'],['network/dhcp','Static leases'],['system/attendedsysupgrade/overview','Update firmware']]){
-        if(settingIndex().some(i=>i.id===route))examples.append(button('sl-example',term,()=>{q.value=term;draw();q.focus()},term));
+        if(index.some(i=>i.id===route))suggestions.add(term);
+      }
+      for(const term of [...suggestions].slice(0,4)){
+        const chip=button('sl-example',term,()=>{q.value=term;draw();q.focus()},term);
+        if(examples.childElementCount<used){
+          chip.prepend(glyph('clock-3'));chip.setAttribute('aria-label',term+' (frequent)');
+        }
+        examples.append(chip);
       }
       function draw(){
+        const devices=deviceProvider();
         list.replaceChildren();list.scrollTop=0;pos=-1;q.removeAttribute('aria-activedescendant');
         const words=compactQuery(q.value),query=words.join(' '),empty=!q.value.trim();
         examples.hidden=!empty||!examples.childElementCount;
-        const special=(name,sub,fn)=>{
+        const groups=new Map();
+        let total=0;
+        const add=(group,a)=>{
+          if(total>=18)return;
+          if(!groups.has(group))groups.set(group,[]);
+          groups.get(group).push(a);total++;
+        };
+        const special=(name,sub,fn,group='Settings')=>{
           const a=el('a','sl-link sp-result');a.href='#';
           a.append(el('span','sl-label',name),el('small','',sub));
-          a.onclick=e=>{e.preventDefault();fn()};list.append(a);
+          a.onclick=e=>{e.preventDefault();fn()};add(group,a);
         };
         if(empty){
           const recent=recentPages();
@@ -392,6 +428,21 @@
               /\b(brand|branding|logo|wallpaper|background|subtitle)\b/.test(query)?'Brand':/\b(files|import|export)\b/.test(query)?'Files':'Style';
             special(loginMatch?'Login screen':widgetMatch?'Dashboard widgets':'Personalize Selah','Selah › '+tab,()=>customize(tab));
           }
+          if(openUpdates&&/^(?:(?:software |system |selah )?updates?|update cent(?:er|re)|check updates|upgrades?)$/.test(query))
+            special('Update center','OpenWrt & Selah',openUpdates,'System actions');
+          const typed=q.value.trim().toLowerCase(),hex=typed.replace(/[:.\s-]/g,'');
+          const hits=devices.filter(d=>d.names.some(n=>n&&n.toLowerCase().includes(typed))||
+            (/^[\da-f]{4,12}$/.test(hex)&&d.mac.replaceAll(':','').toLowerCase().includes(hex)));
+          const addDevices=()=>{
+            for(const d of hits.slice(0,8)){
+              const a=el('a','sl-link sl-search-hit sl-device-hit'),copy=el('span','sl-hit-copy');
+              a.href='#';a.onclick=e=>{e.preventDefault();d.open()};
+              copy.append(el('span','sl-label',d.name),el('small','',[d.ip,d.mac,d.network].filter(Boolean).join(' · ')));
+              a.append(copy,glyph('chevron-right'));add('Devices',a);
+            }
+          };
+          const first=hits.some(d=>d.names.some(n=>n?.toLowerCase()===typed))||/^[\d.:]/.test(typed);
+          if(first)addDevices();
           const matches=[...local,...settingIndex()].map(item=>({item,score:rank(item,words)})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score);
           const seen=new Set(),exact=matches[0]?.score>=1000&&words.length>1;
           for(const {item,score} of matches){
@@ -400,14 +451,25 @@
             const key=item.normal+'|'+item.path;
             if(seen.has(key))continue;
             seen.add(item.normal);seen.add(key);
-            list.append(resultLink(item));
-            if(list.childElementCount===18)break;
+            const action=/^system\/(reboot|flash|attendedsysupgrade|package-manager)(\/|$)|^network\/diagnostics$/.test(item.id);
+            add(action?'System actions':item.guide||item.row?'Settings':'Pages',resultLink(item));
+            if(total>=18)break;
+          }
+          if(!first)addDevices();
+          for(const [title,rows] of groups){
+            const heading=el('div','sl-kicker',title);
+            heading.setAttribute('role','presentation');list.append(heading,...rows);
           }
         }
         const links=list.querySelectorAll('a');
         links.forEach((a,i)=>{a.id='sl-result-'+i;a.setAttribute('role','option')});
-        if(!links.length)list.append(el('p','sl-explain','No matching settings. Try a shorter phrase or open the relevant page to search its fields.'));
-        status.textContent=empty?'Search available pages, tabs and settings.':links.length?(links.length===18?'Top 18':links.length)+' result'+(links.length===1?'':'s')+' · ↑ ↓ to select · Enter to open':'No matches';
+        if(!links.length){
+          const msg=el('p','sl-explain','No matches. Try a shorter phrase or search from the page containing the field.');
+          list.append(msg);
+        }
+        hint.hidden=!!links.length||!devicePage||!!devices.length;
+        if(empty)status.textContent=devices.length?'Search settings, pages and devices by name, IP or MAC.':'Search available pages, tabs and settings.';
+        else status.textContent=links.length?(links.length===18?'Top 18':links.length)+' result'+(links.length===1?'':'s')+' · ↑ ↓ to select · Enter to open':'No matches';
         // Enter opens the first suggestion. ArrowDown starts at the first result.
       }
       function select(i){

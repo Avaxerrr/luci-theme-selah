@@ -58,7 +58,35 @@ const selahVersion='__SELAH_VERSION__';
       }catch{message='Could not check for updates. Try again or view releases.'}
       finally{clearTimeout(timer);checking=false;paintUpdate()}
     }
+    function updateCenter(firmware){
+      const system=el('section','sl-system-update'),theme=el('section','sl-theme-update');
+      const title=(icon,name,version)=>{
+        const h=el('h4','sl-version');
+        h.append(glyph(icon),el('span','',name),el('small','',version));return h;
+      };
+      const upgrade=items.find(i=>i.id==='system/attendedsysupgrade');
+      const offer=main.querySelector('.sl-upgrade:not([hidden])');
+      const next=offer?.querySelector('table')?.rows[1]?.cells[2]?.textContent.trim();
+      system.append(title('router','OpenWrt firmware',firmware));
+      system.append(el('p','',!upgrade?'Attended Sysupgrade is unavailable in this menu.':
+        next?'Version '+next+' is available. Back up your settings before upgrading.':
+          'Check for firmware updates in Attended Sysupgrade.'));
+      if(upgrade){
+        const line=el('div','sl-check-row'),review=link(upgrade,true);
+        review.className='sl-project-link';review.replaceChildren(el('span','',next?'Review firmware update':'Open Attended Sysupgrade'),glyph('arrow-right'));
+        line.append(review);
+        const notes=offer?.querySelector('a.sl-up-notes');
+        if(notes)line.append(external('Release notes',notes.href));
+        system.append(line);
+      }
+      theme.append(title('palette','Selah theme','v'+selahVersion),updatePanel(firmware));
+      show('Update center',system,theme,el('small','sl-note','Checking for updates does not install anything.'));
+    }
     function initUpdates(row,about,firmware){
+      openUpdates=()=>updateCenter(firmware);
+      const center=button('sl-center','Update center',openUpdates);
+      center.append(glyph('cloud-download'),el('span','','Updates'));
+      about.before(center);
       if(http){
         const warning=button('sl-insecure','Unencrypted HTTP connection',()=>about.click());
         warning.append(glyph('triangle-alert'),el('span','','HTTP'));about.before(warning);

@@ -240,6 +240,7 @@
       return l;
     }
     const children=[];
+    let deviceProvider=()=>[],openUpdates;
     // NAVIGATION HELPERS
     // PERSONAL
     // TOUR
@@ -357,6 +358,8 @@
     // UPDATES
     // NATIVE LAYOUT
     if(view)attachGuide(view);
+    const overlay=document.querySelector('#modal_overlay');
+    if(overlay)attachGuide(overlay);
     indexTabs().then(resumeJump);
     // DASHBOARD
     mobile.addEventListener('change',()=>{open(false);update()});

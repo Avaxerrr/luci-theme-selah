@@ -62,7 +62,23 @@
         if(msg.style.display==='flex')msg.style.removeProperty('display');
         msg.classList.add('sl-upgrade');
       }
+      // Keep LuCI's diagnostic text, links and dismissal behavior intact.
+      const explanations=[
+        [/permission denied|access denied|not authorized|forbidden/i,'Check that your account has permission for this action.'],
+        [/timed? out|timeout|networkerror|failed to fetch|network request failed/i,'The router did not respond. Check your connection and review the current state before retrying.'],
+        [/no space left|insufficient (disk )?space/i,'The router is running low on storage. Review installed packages before trying again.'],
+        [/address already in use|port .*already in use/i,'Another service may already use this address or port. Check for a conflict.'],
+        [/invalid (?:ip[v46]? )?address|valid ipv[46] address/i,'Check the address format and whether this field requires IPv4 or IPv6.'],
+        [/unsatisfiable constraints|unable to select packages|cannot satisfy dependencies/i,'Check that your software lists and packages match the installed OpenWrt version.']
+      ];
+      function explain(node){
+        if(!node.matches('.alert-message.error,.alert-message.danger,.alert-message.warning,.alert-message.alert-danger')||node.querySelector('.sl-error-help'))return;
+        const match=explanations.find(([pattern])=>pattern.test(clean(node)));
+        const content=node.querySelector(':scope > div:first-child:has(+ div .btn)')||node;
+        if(match)content.append(el('div','sl-error-help',match[1]));
+      }
       function notices(){
+        for(const msg of main.querySelectorAll(':scope > .alert-message'))explain(msg);
         for(const banner of main.querySelectorAll(':scope > .alert-message.notice'))firmware(banner);
       }
       new MutationObserver(notices).observe(main,{childList:true});
@@ -113,12 +129,31 @@
       }
       const indicators=header.querySelector('#indicators');
       if(indicators){
+        const pending=button('sl-pending','Review unsaved changes',()=>{
+          indicators.querySelector('[data-indicator="uci-changes"][data-clickable]')?.click();
+        });
+        const summary=el('span');
+        pending.append(glyph('circle-alert'),summary,el('b','','Review'),glyph('chevron-right'));
+        pending.hidden=true;toolbar.after(pending);
         const bound=new WeakSet();
         const mark=()=>{
+          const changes=indicators.querySelector('[data-indicator="uci-changes"][data-clickable]');
+          pending.hidden=!changes||changes.hidden||changes.dataset.style==='inactive';
+          if(!pending.hidden){
+            const text=clean(changes);
+            if(summary.textContent!==text){
+              summary.textContent=text;label(pending,text+' · Review');
+            }
+            if(!bound.has(changes)){
+              bound.add(changes);changes.tabIndex=0;changes.setAttribute('role','button');
+              changes.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)changes.click()}});
+            }
+          }
           const poll=indicators.querySelector('[data-indicator="poll-status"]');
           if(!poll||!poll.hasAttribute('data-clickable')||poll.firstChild?.nodeType!==3)return;
           const paused=poll.dataset.style==='inactive';
-          poll.firstChild.data=paused?'Paused':'Live updates';
+          const caption=paused?'Paused':'Live updates';
+          if(poll.firstChild.data!==caption)poll.firstChild.data=caption;
           label(poll,paused?'Resume live updates':'Pause live updates');
           poll.setAttribute('role','button');poll.tabIndex=0;
           if(!poll.querySelector('.sl-poll-action')){
@@ -130,6 +165,6 @@
             poll.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)poll.click()}});
           }
         };
-        new MutationObserver(mark).observe(indicators,{childList:true,subtree:true,attributes:true,attributeFilter:['data-style']});mark();
+        new MutationObserver(mark).observe(indicators,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-style','hidden','data-clickable']});mark();
       }
     })();

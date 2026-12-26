@@ -43,6 +43,7 @@ skin+='\n'+Path('src/personal.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/login.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/extras.css').read_text(encoding='utf8')
 skin+='\n'+Path('src/search.css').read_text(encoding='utf8')
+skin+='\n'+Path('src/refine.css').read_text(encoding='utf8')
 skin+='\n:root{--selah-revision:'+revision+'}'
 script=script.replace('    // NATIVE LAYOUT',Path('src/native.js').read_text(encoding='utf8'))
 script=script.replace('    // NAVIGATION HELPERS',Path('src/polish.js').read_text(encoding='utf8'))

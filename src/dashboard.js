@@ -154,6 +154,12 @@
     return alias&&alias[2].toLowerCase()===alias[1].toLowerCase()+'.lan'?alias[1]:name;
   }
   const displayName=d=>typeof labels[d.mac]?.name==='string'&&labels[d.mac].name||original(d);
+  // Use the same visible Wi-Fi and lease records as the dashboard, in memory only.
+  deviceProvider=()=>!layout||!onHome()?[]:state.all.map(d=>({
+    name:displayName(d),names:[displayName(d),d.name,d.ip,d.mac],
+    ip:d.ip,mac:d.mac,network:d.joined?d.ssid||'Wi-Fi':'DHCP lease only',
+    open:()=>device(d).click()
+  }));
   function defaultIcon(d){
     const s=original(d);
     return /iphone|phone|android/i.test(s)?'smartphone':/laptop|book/i.test(s)?'laptop':/esp|relay|iot/i.test(s)?'microchip':/printer/i.test(s)?'printer':'monitor';
@@ -360,7 +366,14 @@
         if(sort==='signal')visible.sort((a,b)=>(a.signal||0)-(b.signal||0));
         count.textContent=visible.length+' of '+state.all.length+' devices';
         list.replaceChildren(...visible.map(device));
-        if(!visible.length)list.append(muted(state.all.length?'No matches. Try a different filter.':'No device records available.'));
+        if(!visible.length){
+          const clear=button('sd-secondary','Clear filters',()=>{
+            q.value=filter='';groupSelect.value=group='all';refresh();q.focus();
+          },'Clear filters');
+          list.append(wrap('sd-blank',glyph('monitor-smartphone'),
+            muted(state.all.length?'No matches for these filters.':'No devices reported. Check the Wi-Fi and DHCP sections in Detailed view.'),
+            state.all.length?clear:shortcut('detail','Detailed view')));
+        }
       };
     }else if(layout==='map'){
       const tree=wrap('sd-map'),branches=wrap('sd-branches');
@@ -507,7 +520,9 @@
       state=d;if(d.model&&d.model!=='?')routerModel=d.model;sample();
       const mode=subpage()||'home';
       if(layout!==mode){
-        layout=mode;frozen=null;mount();
+        layout=mode;frozen=null;mount();refreshSearch?.();
+        if(!reduceMotion.matches&&!prefs.design.reduced)
+          panel.animate?.([{opacity:.72,transform:'translateY(4px)'},{opacity:1,transform:'none'}],150);
         switcher.replaceChildren(shortcut(mode==='home'?'detail':'status/overview',mode==='home'?'Detailed view':'Overview',mode==='home'?'list-tree':'arrow-left'));
       }
       const focus=panel.contains(document.activeElement)&&document.activeElement;

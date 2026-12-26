@@ -168,9 +168,9 @@ window.L={url:(...parts)=>'#/'+parts.join('/'),require:async()=>({menu:{load:asy
 </script><script>'''+versioned(Path('preview/sample.js'))+'''</script><script>'''+script+'''</script><script>
 function openPersonalization(){
  const target=location.hash
- if(target==='#search'){
+ if(target==='#search'||target==='#updates'){
    history.replaceState(null,'','#/admin/status/overview?selah=home')
-   document.querySelector('.sl-find')?.click()
+   document.querySelector(target==='#search'?'.sl-find':'.sl-center')?.click()
    return
  }
  if(!['#tour','#personalize-login','#personalize-layout','#personalize'].includes(target))return

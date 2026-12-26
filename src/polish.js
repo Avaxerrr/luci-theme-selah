@@ -51,6 +51,9 @@
         'Width':'Wider channels can raise peak speeds. Narrower channels share crowded spectrum more easily.',
         'Country code':'Choose the country where this radio operates. This controls permitted channels and power.',
         'SSID':'The network name that nearby devices see. Changing it may require reconnecting clients.',
+        'WMM mode':'Prioritizes time-sensitive traffic such as voice and video on Wi-Fi.',
+        'Isolate clients':'Prevents clients on this access point from talking directly to one another.',
+        'Transmit Power':'Higher power increases reach from the router. Client devices still need to transmit back.',
         'Encryption':'Use a mode supported by the devices that need this network.'
       },
       'system/system':{
@@ -62,6 +65,9 @@
       'network/network':{
         'Protocol':'Select the addressing method required by the upstream network.',
         'IPv4 address':'Changing the LAN address also changes how you reach this page.',
+        'Override MTU':'Leave this empty to use the default packet size for the link.',
+        'IPv6 assignment length':'Controls the size of the IPv6 prefix assigned to this network.',
+        'Packet Steering':'Distributes network processing across CPU cores.',
         'MTU':'Largest IP packet the link carries before fragmentation.'
       },
       'network/firewall':{
@@ -72,6 +78,8 @@
       'network/dhcp':{
         'Authoritative':'Use this when the router is the primary DHCP server on this network.',
         'Lease time':'How long a client can keep its address before a renewal is required.',
+        'Local domain':'The suffix used for local hostnames.',
+        'DNS cache size':'The number of DNS entries the resolver can keep in memory.',
         'Lease file':'Where the DHCP server keeps current address assignments.'
       },
       'network/dns':{
@@ -80,6 +88,7 @@
       },
       'network/diagnostics':{'Address':'Use an IP address to test routing or a hostname to include DNS resolution.'}
     };
+    let noteSequence=0;
     function attachGuide(container){
       // Annotate existing controls without moving them or changing their values.
       function apply(){
@@ -95,11 +104,17 @@
         if(guide)for(const title of container.querySelectorAll('.cbi-value-title')){
           const row=title.closest('.cbi-value'),field=row?.querySelector('.cbi-value-field');
           const name=title.textContent.trim().replace(/:$/,'');
-          if(!field||!Object.hasOwn(guide,name)||row.querySelector('.cbi-value-description,.sl-field-note'))continue;
+          if(!field||!Object.hasOwn(guide,name)||row.querySelector('.sl-field-note,.sl-definition'))continue;
+          if(row.querySelector('.cbi-value-description')||/MTU|WMM|Steering|IPv6|DNS cache|Isolate clients|Transmit Power/.test(name)){
+            const help=el('details','sl-definition'),toggle=el('summary');
+            toggle.append(glyph('info'),el('span','','About '+name));
+            help.append(toggle,el('div','sl-field-note',guide[name]));field.append(help);
+            continue;
+          }
           const target=field.querySelector('input:not([type=hidden]),select,textarea');
           if(!target)continue;
           const note=el('div','sl-field-note',guide[name]);
-          note.id='sl-field-note-'+(++sequence);
+          note.id='sl-field-note-'+(++noteSequence);
           target.setAttribute('aria-describedby',[target.getAttribute('aria-describedby'),note.id].filter(Boolean).join(' '));
           field.append(note);
         }
@@ -113,7 +128,7 @@
           }
         }
       }
-      let sequence=0,scheduled=false;
+      let scheduled=false;
       const queue=()=>{
         if(scheduled||document.hidden)return;
         scheduled=true;requestAnimationFrame(()=>{scheduled=false;apply()});
