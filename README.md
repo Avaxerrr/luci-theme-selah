@@ -25,8 +25,7 @@ The screenshots use fictional data. The demo follows the latest published releas
 
 | Environment | What to expect |
 | --- | --- |
-| ASUS RT-AX52, OpenWrt 25.12.6 and LuCI Bootstrap | Selah v1 and a local build of v1.1 have run on this hardware. Browser and package tests also use simulated data. |
-| Other routers with OpenWrt 25.12, APK and LuCI Bootstrap | The package is architecture-independent. Individual models and third-party LuCI apps may differ. |
+| OpenWrt 25.12 with APK and LuCI Bootstrap | The theme is architecture-independent. Available controls depend on the device, installed apps and account permissions. |
 | Older opkg releases or stock vendor firmware | Unsupported. |
 
 ## Installation
@@ -160,17 +159,6 @@ python build/release.py
 ```
 
 Local output is unsigned. The tests use disposable keys and simulated data. The protected GitHub Actions release job produces signed downloads.
-
-</details>
-
-<details>
-<summary>Prepare a release</summary>
-
-Set `VERSION` without the v prefix. Use minor releases for compatible features (v1.1), patch releases for fixes (v1.1.1) and major releases for breaking changes (v2). New versions start at package revision 1, such as `1.1-r1`.
-
-Update `CHANGELOG.md`, which supplies the GitHub release notes. If you created a review draft, preserve any edits in the changelog and discard the unpublished draft before dispatching the workflow. The workflow creates a fresh release with signed assets. Publishing the review draft directly would skip signing and feed deployment.
-
-Dispatch **Selah** on main with publishing enabled. Review the exact commit, test results and candidate before approving the release environment.
 
 </details>
 

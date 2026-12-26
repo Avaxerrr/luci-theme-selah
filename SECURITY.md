@@ -16,8 +16,8 @@ The browser checks a fixed public JSON URL manually or, with consent, when a pag
 
 Package and index signatures are verified with APK. A key in the system keyring can authenticate other software too. Prefer temporary verification if you do not want continuing trust. Confirm the key fingerprint through a trusted channel before installation. Never disable signature checking for a downloaded release. A valid signature proves origin under that key and cannot guarantee safe code or freshness.
 
-## Publishing
+## Release integrity
 
-Builds and pull requests run without the signing key. The release workflow requires a dispatch from main, passing tests, dependency checks, code scanning and release environment approval. Review the exact commit, dependency changes, workflow and candidate checksum before approving. A separate runner signs with a protected environment secret and a pinned tool. It does not run source or package scripts. Only the publishing and deployment jobs have release or Pages write permissions.
+Official releases include a signed APK and a signed package index. The signing key is isolated from ordinary builds and pull requests. Releases require automated checks and approval. Local builds are unsigned.
 
-If a key may be compromised, stop releases, remove the feed and key, switch to Bootstrap and inspect the router. Announce revocation and a new fingerprint through independent trusted channels. Do not silently replace a trusted key. Review all releases made during suspected exposure. No independent security audit is claimed.
+If you suspect a key compromise, stop using the feed, remove its key, switch to Bootstrap and inspect the router. Report the issue privately. Verify any replacement fingerprint through an independent trusted channel. No independent security audit is claimed.
