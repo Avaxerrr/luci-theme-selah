@@ -9,6 +9,10 @@ on:
         description: Prepare this main commit for release approval
         type: boolean
         default: false
+      repair_release_id:
+        description: Optional ID of the latest published release with no assets. Enable publish as well.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -162,12 +166,30 @@ jobs:
       - name: Publish versioned assets
         env:
           GH_TOKEN: ${{ github.token }}
+          REPAIR_ID: ${{ inputs.repair_release_id }}
         run: |
           set -euo pipefail
           v=$(cat VERSION)
           [[ $v =~ ^[1-9][0-9]{0,5}([.](0|[1-9][0-9]{0,5})){0,2}$ ]]
           (cd public && sha256sum -c SHA256SUMS.txt)
-          gh release create "v$v" public/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Selah v$v" --notes-file CHANGELOG.md
+          if [ -z "$REPAIR_ID" ]; then
+            gh release create "v$v" public/* -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Selah v$v" --notes-file CHANGELOG.md
+          else
+            # Keep the original tag and notes. Allow a workflow-only fix after tagging.
+            [[ $REPAIR_ID =~ ^[1-9][0-9]*$ ]]
+            repo="repos/$GITHUB_REPOSITORY"
+            test "$(gh api "$repo/commits/main" --jq '.sha')" = "$GITHUB_SHA"
+            test "$(gh api "$repo/compare/v$v...$GITHUB_SHA" --jq '
+              .status == "identical" or
+              (.status == "ahead" and (.files | length) == 1 and
+               .files[0].status == "modified" and .files[0].filename == ".github/workflows/selah.yml")
+            ')" = true
+            test "$(gh api "$repo/releases/latest" --jq '
+              select(.draft == false and .prerelease == false and .immutable != true and (.assets | length) == 0)
+              | [.id, .tag_name] | @tsv
+            ')" = "$REPAIR_ID"$'\t'"v$v"
+            gh release upload "v$v" public/* -R "$GITHUB_REPOSITORY"
+          fi
 
   deploy:
     needs: publish
