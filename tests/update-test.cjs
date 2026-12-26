@@ -9,11 +9,14 @@ const assert=require('node:assert/strict')
   page.setDefaultTimeout(3500)
   const script=fs.readFileSync('staging/www/luci-static/selah/selah.js','utf8')
   const html=fs.readFileSync('dist/Selah.html','utf8').replace('<meta http-equiv="Content-Security-Policy"','<meta data-disabled="preview-only"').replace(script,'').replace('</body>','<script src="/selah.js"></script></body>')
+  const fixture=html.replace('href="#/admin/system/package-manager"','href="/cgi-bin/luci/admin/system/package-manager"')
+  const path='http://demo.test/cgi-bin/luci/admin/system/package-manager?query=luci-theme-selah'
   let count=0,result={version:9999,series:'25.12'},bad=[]
   page.on('pageerror',e=>bad.push(e.message))
   await page.route('**/*',async route=>{
     const req=route.request(),url=req.url()
-    if(url==='http://demo.test/')return route.fulfill({contentType:'text/html; charset=utf-8',body:html})
+    if(url==='http://demo.test/'||url===path)return route.fulfill({contentType:'text/html; charset=utf-8',body:url===path?
+      fixture.replace('<script src="/selah.js">','<script>document.body.dataset.page="admin-system-package-manager"</script><script src="/selah.js">'):fixture})
     if(url==='http://demo.test/selah.js')return route.fulfill({contentType:'application/javascript; charset=utf-8',body:script})
     if(url==='https://avaxerrr.github.io/luci-theme-selah/latest.json'){
       count++
@@ -29,7 +32,10 @@ const assert=require('node:assert/strict')
   await page.click('.sl-check')
   await page.waitForSelector('.sl-release-dot')
   assert.equal(count,1)
-  assert(await page.getByText('Open Software').isVisible())
+  const review=page.locator('.sl-offer .sl-review')
+  assert(await review.isVisible())
+  assert.equal(await review.getAttribute('href'),path+'#selah-review')
+  if(process.env.SELAH_AUDIT)await page.screenshot({path:'tools/ReviewSelah.png'})
   result={version:'<script>',series:'25.12'}
   await page.click('.sl-check')
   await page.getByText(/Could not check/).waitFor()
@@ -63,6 +69,33 @@ const assert=require('node:assert/strict')
     await page.setViewportSize({width,height:844})
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
+  await page.goto(path+'#selah-review')
+  await page.evaluate(()=>{
+    // A LuCI software view with a stale list, another package and no write actions.
+    const v=document.querySelector('#view')
+    v.innerHTML='<input name="filter" value="luci-theme-selah"><button data-command="update">Update lists</button><ul class="cbi-tabmenu mode"><li data-mode="updates"><a href="#">Updates</a></li></ul><table id="packages"><tbody><tr><td>Another package</td><td><div class="btn" data-action="upgrade" data-package="another">Upgrade</div></td></tr></tbody></table>'
+    window.calls=[]
+    v.querySelector('li').onclick=e=>{e.preventDefault();e.currentTarget.classList.add('cbi-tab')}
+    v.querySelector('button').onclick=()=>{
+      calls.push('refresh')
+      v.querySelector('tbody').insertAdjacentHTML('beforeend','<tr><td>luci-theme-selah</td><td><div class="btn" data-action="upgrade" data-package="luci-theme-selah">Upgrade</div></td></tr>')
+    }
+    v.querySelector('table').onclick=e=>calls.push(e.target.dataset.package)
+  })
+  const action=page.locator('.sl-package-review button')
+  await action.waitFor()
+  assert.deepEqual(await page.evaluate(()=>calls),[])
+  assert.equal(await action.innerText(),'Update lists…')
+  await action.click()
+  assert.equal(await action.innerText(),'Upgrade…')
+  assert.deepEqual(await page.evaluate(()=>calls),['refresh'])
+  await action.click()
+  assert.deepEqual(await page.evaluate(()=>calls),['refresh','luci-theme-selah'])
+  assert(!await page.isVisible('.sl-reload'))
+  await page.evaluate(()=>document.querySelector('#packages [data-package="luci-theme-selah"]').closest('tr').remove())
+  await page.locator('.sl-reload').waitFor()
+  await page.fill('input[name="filter"]','other')
+  assert(!await page.isVisible('.sl-package-review'))
   assert.deepEqual(bad,[])
   console.log('HTTP warning, private requests, opt-in, daily interval, invalid versions and disabled checks passed.')
  }finally{await browser.close()}

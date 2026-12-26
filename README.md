@@ -60,10 +60,17 @@ The installer checks compatibility, available space, the key fingerprint and the
 
 Select **Updates** in the footer or search for **Update center**. The OpenWrt section opens Attended Sysupgrade when your account has access. The Selah section checks for theme releases. You can also use **About → Check for updates**. Enable **Check daily in this browser** to have Selah check GitHub Pages when you open LuCI, at most once a day. You decide when to install an update.
 
-- **Package feed** — Open **System → Software**, refresh the package lists and review the upgrade for `luci-theme-selah`.
+- **Package feed** — Select **Review Selah update**. LuCI opens Software with the theme selected. If prompted, choose **Update lists…**, then **Dismiss**. Select **Upgrade…**, review the version and confirm. Leave file overwriting off.
 - **One-time install** — Download the latest signed release ZIP and repeat the [installation steps](#installation) with `sh install.sh --once`.
 
-Refresh LuCI and confirm the installed version in **About**.
+Reload LuCI and confirm the installed version in **About**. An APK summary that says only `OK` does not confirm that the version changed.
+
+<details>
+<summary>Repair an older feed installation that skips upgrades</summary>
+
+Earlier feed installers could lock the theme to the exact APK initially installed. If you chose the feed and Software still shows the same upgrade, download the latest signed ZIP and run `sh install.sh --feed` again using the [installation steps](#installation). Starting with v1.2.1, this installs the verified package and enables normal upgrades by name. One-time installations can continue using `--once`.
+
+</details>
 
 ## Find a setting
 

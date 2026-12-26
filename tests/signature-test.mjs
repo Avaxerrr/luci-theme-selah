@@ -25,5 +25,21 @@ try{
     mkdir empty
     if ./apk --keys-dir /tmp/empty verify *.apk; then exit 1; fi
     echo 'Signed index and package verified. Missing trust rejected.'
+
+    # Reproduce a local file install and exercise the feed conversion from install.sh.
+    mkdir -p root/etc/apk/keys
+    cp keys/* root/etc/apk/keys/
+    ./apk mkpkg -I name:luci-theme-selah -I version:0.9-r0 -I arch:noarch --sign-key test.pem -o old.apk
+    ./apk mkpkg -I name:luci-theme-bootstrap -I version:1-r1 -I arch:noarch --sign-key test.pem -o bootstrap.apk
+    apk() { ./apk --root /tmp/root --no-network --no-scripts "$@"; }
+    apk --initdb --force-non-repository add ./bootstrap.apk ./old.apk
+    grep -q '^luci-theme-selah><' root/etc/apk/world
+    apk --repository /tmp/packages.adb upgrade luci-theme-selah
+    grep -q '^luci-theme-selah><' root/etc/apk/world
+    apk --repositories-file /dev/null add luci-theme-selah
+    grep -qx luci-theme-selah root/etc/apk/world
+    apk --repository /tmp/packages.adb upgrade luci-theme-selah
+    ./apk --root /tmp/root --no-network list --installed luci-theme-selah | grep -F '${apk.slice(0,-4)} '
+    echo 'Feed upgrade from a formerly checksum-pinned install passed.'
   `))
 }finally{await vm.stop()}

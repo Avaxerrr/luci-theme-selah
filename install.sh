@@ -41,7 +41,14 @@ read -r answer
 test "$answer" = yes || exit 1
 apk --keys-dir "$temp/keys" --repositories-file /dev/null --no-network add "$1"
 if test "$mode" = --feed; then
+  # A local APK records an exact checksum in world. Keep the verified build,
+  # but track its name for future upgrades through the signed feed.
+  apk --keys-dir "$temp/keys" --repositories-file /dev/null --no-network add luci-theme-selah
+  grep -qx 'luci-theme-selah' /etc/apk/world || { echo 'Could not enable theme updates.' >&2; exit 1; }
   cp "$temp/keys/selah.pub.pem" "$key"
   printf '%s\n' "$site/apk/packages.adb" > "$feed"
+  if ! apk --repositories-file "$feed" --force-refresh update; then
+    echo 'Installed. Refresh the package lists in Software when the feed is reachable.' >&2
+  fi
 fi
 echo 'Installed. Select Selah under System → System → Language and Style. Keep Bootstrap installed.'

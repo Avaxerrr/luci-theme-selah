@@ -35,7 +35,7 @@ const path=require('node:path'),assert=require('node:assert/strict')
     ['wifi pasword','Wi-Fi password'],['change wifi pw','Wi-Fi password'],['select a wifi channel','Wi-Fi channel'],['dhcp clients','Devices'],['wi-fi passwrod','Wi-Fi password'],['wireless chanel','Wi-Fi channel'],
     ['change my 5 GHz wifi name','Wi-Fi name'],['change my router password','Router password'],
     ['login password','Router password'],['how can I see who is connected to my wifi','Devices'],
-    ['how do i change my DNS','WAN DNS servers'],['port forwarding','Port Forwards'],['update selah','Software'],
+    ['how do i change my DNS','WAN DNS servers'],['port forwarding','Port Forwards'],['update selah','Update center'],
     ['reserve ip','Static leases'],['restart router','Reboot'],
     ['ssh key','SSH-Keys'],['update firmware','Update firmware'],['back up settings','Back up settings'],
     ['where is the time zone','Timezone']

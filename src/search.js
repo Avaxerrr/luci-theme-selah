@@ -428,7 +428,7 @@
               /\b(brand|branding|logo|wallpaper|background|subtitle)\b/.test(query)?'Brand':/\b(files|import|export)\b/.test(query)?'Files':'Style';
             special(loginMatch?'Login screen':widgetMatch?'Dashboard widgets':'Personalize Selah','Selah › '+tab,()=>customize(tab));
           }
-          if(openUpdates&&/^(?:(?:software |system |selah )?updates?|update cent(?:er|re)|check updates|upgrades?)$/.test(query))
+          if(openUpdates&&/^(?:(?:software |system |selah |theme )?updates?|update (?:selah|theme)|update cent(?:er|re)|check updates|upgrades?)$/.test(query))
             special('Update center','OpenWrt & Selah',openUpdates,'System actions');
           const typed=q.value.trim().toLowerCase(),hex=typed.replace(/[:.\s-]/g,'');
           const hits=devices.filter(d=>d.names.some(n=>n&&n.toLowerCase().includes(typed))||

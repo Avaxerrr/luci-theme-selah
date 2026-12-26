@@ -66,3 +66,32 @@ body.sl-ready #modal_overlay .modal:not(.login) .btn:focus-visible{outline:2px s
 @media(prefers-reduced-motion:no-preference){
  html:not([data-motion=reduced]) .sl-open .sl-drawer{animation:sl-reveal .14s ease-out}
 }
+
+/* The update shortcut only opens the package manager's own review. */
+.sl-ready .sl-update .sl-connection{display:flex;align-items:flex-start;gap:9px;padding:0 0 12px;margin-bottom:14px;font-size:12px}
+.sl-ready .sl-connection .sl-icon{width:16px;height:16px}
+.sl-ready .sl-update .sl-check-row{gap:8px 14px}
+.sl-ready .sl-update .sl-check-row a{font-size:12px}
+.sl-ready .sl-update.sl-has-update .sl-check-result{font-weight:760;color:var(--ink);font-size:15px}
+.sl-ready .sl-offer:not([hidden]){display:grid;gap:8px;margin-bottom:14px}
+.sl-ready .sl-offer small,.sl-ready .sl-package-copy span{color:var(--sub);font:540 13px/1.5 var(--font-sans)}
+body.sl-ready :is(.sl-offer,.sl-package-review) .sl-review:not([hidden]){
+ display:inline-flex;gap:9px;align-items:center;justify-content:center;cursor:pointer;padding:10px 15px;
+ min-height:44px;box-sizing:border-box;background:var(--green);color:var(--card);font:760 14px/1.45 var(--font-sans);
+ border:0;border-radius:11px;box-shadow:none;text-shadow:none;text-decoration:none;margin:0
+}
+.sl-ready .sl-review .sl-arrow-right{margin-left:auto}
+.sl-ready .sl-review:hover{filter:brightness(.94)}
+.sl-ready .sl-package-review:not([hidden]){
+ display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center;background:var(--wash);color:var(--green);border:1px solid var(--rule);
+ border-radius:15px;padding:16px 20px;margin:0 0 20px
+}
+.sl-ready .sl-package-copy{display:grid;flex:1 1 260px;gap:4px}
+.sl-ready .sl-package-copy b{font:760 16px/1.4 var(--font-sans);color:var(--ink)}
+.sl-ready .sl-review[hidden],.sl-ready .sl-offer[hidden],.sl-ready .sl-package-review[hidden]{display:none!important}
+@media(max-width:540px){
+ .sl-ready .sl-package-review:not([hidden]){padding:14px;gap:12px}
+ .sl-ready .sl-package-review>.sl-icon{display:none}
+ .sl-ready .sl-package-review>.sl-review{flex:1}
+ .sl-ready .sl-update .sl-check-row{gap:4px 12px}
+}
