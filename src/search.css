@@ -1,9 +1,19 @@
-.sl-ready .sl-dialog:has(.sl-query){width:min(610px,94vw)}
+/* Keep the input anchored while the results grow or shrink below it. */
+.sl-ready .sl-dialog:has(.sl-query){
+ --search-top:clamp(16px,12svh,156px);
+ width:min(610px,94vw);margin:var(--search-top) auto 0;
+ max-height:calc(100dvh - var(--search-top) - 12px)
+}
+.sl-ready .sl-dialog:has(.sl-query)>.sl-content{
+ display:flex;flex-direction:column;box-sizing:border-box;
+ max-height:calc(100dvh - var(--search-top) - 16px);animation:none
+}
+.sl-ready .sl-dialog:has(.sl-query)>.sl-content>:not(.sl-matches){flex:none}
 .sl-ready .sl-try{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .sl-ready .sl-try[hidden]{display:none}
 .sl-ready .sl-try .sl-example{padding:6px 10px;border:1px solid var(--rule);border-radius:20px;background:var(--card);color:var(--sub);font-size:12px}
 .sl-ready .sl-try .sl-example:hover{background:var(--wash);color:var(--green)}
-.sl-ready .sl-matches{scrollbar-gutter:stable;padding-right:4px;overscroll-behavior:contain}
+.sl-ready .sl-matches{min-height:0;scrollbar-gutter:stable;padding-right:4px;overscroll-behavior:contain}
 .sl-ready .sl-matches .sl-search-hit{align-items:center;min-width:0;gap:12px;padding:11px 13px}
 .sl-ready .sl-matches .sl-search-hit.sl-selected{background:var(--wash);color:var(--green)}
 .sl-ready .sl-matches .sl-search-hit:before{width:18px;height:18px}
@@ -19,9 +29,15 @@
 .sl-direction div span{color:var(--sub)}
 .sl-ready .sl-direction button{display:grid;place-items:center;cursor:pointer;border:0;color:var(--sub);background:none;margin-left:auto}
 @media(max-width:600px){
+ .sl-ready .sl-dialog:has(.sl-query){--search-top:max(12px,5svh,env(safe-area-inset-top))}
  .sl-ready .sl-matches .sl-search-hit{padding:10px;gap:9px}
  .sl-ready .sl-matches .sl-hit-copy small{font-size:11px}
  .sl-ready .sl-try .sl-example{font-size:11px;padding:6px 8px}
  .sl-search-status{font-size:11px}
 }
-@media(max-height:550px){.sl-ready .sl-try{display:none}.sl-ready .sl-matches{max-height:40dvh}}
+@media(max-height:550px){
+ .sl-ready .sl-dialog:has(.sl-query){--search-top:max(10px,env(safe-area-inset-top))}
+ .sl-ready .sl-dialog:has(.sl-query)>.sl-content{padding-block:12px}
+ .sl-ready .sl-dialog:has(.sl-query) .sl-dialog-top{margin-bottom:8px}
+ .sl-ready .sl-try{display:none}
+}

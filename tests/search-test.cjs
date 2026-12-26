@@ -42,9 +42,26 @@ const path=require('node:path'),assert=require('node:assert/strict')
   ])await find(q,name)
   await p.fill('.sl-query','<img src=x onerror=alert(1)>')
   assert.equal(await p.locator('.sl-matches a,.sl-matches img').count(),0)
-  await p.fill('.sl-query','wifi')
-  for(const width of [320,390,700,1320]){
-    await p.setViewportSize({width,height:width===700?385:840})
+  for(const [width,height] of [[320,568],[390,844],[700,320],[844,390],[1024,600],[1320,840],[1920,1080]]){
+    await p.setViewportSize({width,height})
+    await p.fill('.sl-query','')
+    const input=p.locator('.sl-query')
+    const origin=await input.boundingBox()
+    const steady=async state=>{
+      const box=await input.boundingBox()
+      const delta=Math.abs(box.y-origin.y)+Math.abs(box.x-origin.x)
+      assert(delta<1,'Search moved '+delta+'px at '+width+'×'+height+' '+state)
+      assert(await p.locator('dialog').evaluate(d=>d.getBoundingClientRect().bottom<=innerHeight&&d.scrollHeight<=d.clientHeight+1),'Outer overflow at '+width)
+    }
+    for(const query of ['wifi','wifi password','no-such-option-1234','','wifi']){
+      await input.fill(query)
+      await steady(query)
+    }
+    await input.press('ArrowUp')
+    await steady('last result')
+    assert(await p.locator('.sl-matches').evaluate(n=>n.scrollTop>0))
+    await input.press('ArrowDown')
+    await steady('first result')
     assert(await p.evaluate(()=>[...document.querySelectorAll('dialog,.sl-matches,.sl-search-hit')].every(n=>n.scrollWidth<=n.clientWidth+1)),'search overflow '+width)
     if(width===390||width===1320)await p.locator('dialog').screenshot({path:'tools/Find-'+width+'.png',animations:'disabled'})
   }
