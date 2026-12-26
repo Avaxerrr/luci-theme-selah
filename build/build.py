@@ -1,7 +1,7 @@
 from pathlib import Path
 import shutil, json, re, tarfile, io, base64
 from collections import OrderedDict
-base=Path('reference')
+fixtures=Path('tests/fixtures')
 version=Path('VERSION').read_text().strip()
 assert re.fullmatch('[1-9][0-9]{0,5}',version)
 revision=version+'00'
@@ -22,7 +22,7 @@ for doc in ['NOTICE.txt','LICENSE','README.md','SECURITY.md','install.sh']:shuti
 # Menu files and feature predicates checked against the RT-AX52.
 excluded={'admin/status/routesj':'ip-tiny and ip-full absent','admin/status/iptables':'nftables active','admin/system/mounts':'block utility absent','admin/network/switch':'swconfig absent, VLANs use Devices','admin/network/firewall/custom':'fw3 helpers absent'}
 allroutes={}
-for p in sorted((base/'usr/share/luci/menu.d').glob('*.json')):
+for p in sorted((fixtures/'usr/share/luci/menu.d').glob('*.json')):
     for name,entry in json.loads(p.read_text(encoding='utf8')).items():
         if 'title' in entry:allroutes[name]=entry
 order=lambda p:allroutes[p].get('order',999)
@@ -47,7 +47,7 @@ script=script.replace('    // UPDATES',Path('src/updates.js').read_text(encoding
 write(media/'selah.js',script)
 tpl=Path('staging/usr/share/ucode/luci/template/themes/selah')
 tpl.mkdir(parents=True,exist_ok=True)
-footer=(base/'usr/share/ucode/luci/template/themes/bootstrap/footer.ut').read_text(encoding='utf8')
+footer=Path('src/footer.ut').read_text(encoding='utf8')
 assert footer.count('</body>')==1
 write(tpl/'footer.ut','{# Selah · Bootstrap footer with deferred navigation enhancement · Apache-2.0 #}\n'+footer.replace('</body>','<script defer src="{{ media }}/selah.js?r='+revision+'"></script>\n\t</body>'))
 (media/'icons').mkdir(exist_ok=True)
@@ -85,4 +85,5 @@ for parent,items in parents.items():
 inventory+=['','## Conditional routes excluded from the samples','']+['- '+p+' — '+s for p,s in excluded.items()]
 write(out/'Inventory.md','\n'.join(inventory))
 print(len(parents),'main entries,',len(routes),'pages')
-if Path('preview.py').is_file():exec(versioned(Path('preview.py')))
+preview=Path('preview/preview.py')
+exec(compile(versioned(preview),str(preview),'exec'))

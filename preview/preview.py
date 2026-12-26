@@ -82,7 +82,7 @@ for j,t in enumerate(['load','bandwidth','wireless','connections']):
 def data(p):
     mime={'.woff2':'font/woff2','.svg':'image/svg+xml'}[p.suffix]
     return 'data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode()
-bootstrap=base/'www/luci-static/bootstrap'
+bootstrap=fixtures/'www/luci-static/bootstrap'
 css=versioned(bootstrap/'cascade.css')+'\n@media(max-width:854px){'+versioned(bootstrap/'mobile.css')+'}\n'+re.sub(r'url\("?([\w/.-]+\.(?:svg|woff2))"?\)',lambda m:'url('+data(media/m[1])+')',skin)
 # Only the local fixture uses hash routes, preview navigation and synthetic values.
 html='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -155,5 +155,5 @@ for(const [path,title] of Object.entries(demoTitles)){
  node.title=title
 }
 window.L={url:(...parts)=>'#/'+parts.join('/'),require:async()=>({menu:{load:async()=>tree,getChildren:n=>Object.values(n.children)}})}
-</script><script>'''+versioned(Path('src/sample.js'))+'''</script><script>'''+script+'''</script></body></html>'''
+</script><script>'''+versioned(Path('preview/sample.js'))+'''</script><script>'''+script+'''</script></body></html>'''
 write(out/'Selah.html',html+'\n<!-- OpenWrt LuCI Bootstrap CSS, Apache-2.0 · see NOTICE.txt -->')

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const path=require('node:path')
 const read=p=>fs.readFileSync(p,'utf8')
-const dir='reference/www/luci-static/resources/'
+const dir='tests/fixtures/www/luci-static/resources/'
 const getChildren=read(dir+'getChildren.js')
 const renderer=read(dir+'menu-bootstrap.js')
 const script=read('staging/www/luci-static/selah/selah.js')
@@ -13,7 +13,7 @@ const source=read('dist/Selah.html')
 assert(source.includes(script))
 const menuTree={children:{}}
 const excluded=['admin/status/routesj','admin/status/iptables','admin/system/mounts','admin/network/switch','admin/network/firewall/custom']
-const menuDir='reference/usr/share/luci/menu.d/'
+const menuDir='tests/fixtures/usr/share/luci/menu.d/'
 for(const file of fs.readdirSync(menuDir)){
  for(const [key,item] of Object.entries(JSON.parse(read(menuDir+file)))){
   if(!item.title||excluded.includes(key)||['admin/vpn','admin/services'].includes(key))continue

@@ -8,6 +8,12 @@ A lightweight LuCI theme by [@Avaxerrr](https://github.com/Avaxerrr) for OpenWrt
 
 See the WAN connection, live throughput and wireless clients together. Choose Basic for everyday tasks or Advanced for the full menu your LuCI account can access. Press Ctrl+K to search. Device labels, favorites and appearance stay in the browser. The dashboard uses existing LuCI status data and adds no router daemon.
 
+## Personalization
+
+Use **Appearance** to choose Light, Dark or System. In **Devices**, select a device and choose **Customize** to change its label and icon for this browser. The sidebar shows the router hostname under Selah.
+
+Changing the logo, brand name or palette requires a custom build. Start with `assets/logo.svg`, the sidebar in `src/selah.js`, the footer and About dialog in `src/native.js`, and the light and dark color variables in `src/skin.css`. Some dashboard graphics use their own colors. Check both appearances in the preview before installing. Keep custom builds separate from the official feed so a stock update won't overwrite them.
+
 ## Installation
 
 Test target: ASUS RT-AX52 on OpenWrt 25.12.6 with LuCI Bootstrap. The APK is architecture-independent. Compatibility on other devices needs testing. This package does not support older opkg releases or stock vendor firmware. Back up your configuration, keep Bootstrap installed and verify SSH access before switching themes.
@@ -44,16 +50,18 @@ To uninstall after switching, run `apk del luci-theme-selah`. If you used the Se
 
 ## Development
 
+The router theme lives in `src/` with graphics in `assets/`. The build scripts in `build/` use the LuCI menu samples in `tests/fixtures/` to map menu icons. The other fixtures support the browser tests and offline demo. The sample network and preview generator in `preview/` stay out of the APK.
+
 Use Python 3.12+, Node.js 24.20+ with npm and Google Chrome. Run each command from the repository root. Python and Node fetch locked build dependencies. The preview needs no network access.
 
 ```sh
 npm ci --ignore-scripts
-python prepare.py
-python build.py
+python build/prepare.py
+python build/build.py
 npm run package
-node --experimental-wasm-jspi signature-test.mjs
+npm run test:signatures
 npm test
-python release.py
+python build/release.py
 ```
 
 Local output is unsigned. The tests use disposable keys and simulated data. The protected GitHub Actions release job produces signed downloads. Bump `VERSION` by one for each public release, update the changelog and dispatch **Selah** on main with publishing enabled. Review the candidate before approving the release environment. Public releases use v1, v2, v3 and so on. APK uses 1-r10 to supersede development builds, then 2-r1, 3-r1 and so on.

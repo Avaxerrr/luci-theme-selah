@@ -29,14 +29,14 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit
           npm audit --audit-level=high
-          python3 prepare.py
-          python3 build.py
+          python3 build/prepare.py
+          python3 build/build.py
           npm run package
-          node --experimental-wasm-jspi signature-test.mjs
+          npm run test:signatures
       - name: Browser checks and release inventory
         run: |
           npm test
-          python3 release.py
+          python3 build/release.py
           sha256sum dist/*.apk >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: github.event_name == 'workflow_dispatch' && inputs.publish

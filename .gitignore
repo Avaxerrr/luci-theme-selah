@@ -2,6 +2,7 @@ node_modules/
 tools/
 staging/
 dist/
+/releases/
 __pycache__/
 *.zip
 *.apk

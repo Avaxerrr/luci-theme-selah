@@ -9,7 +9,8 @@
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
-    "test": "node check.cjs && node bootstrap-test.cjs && node native-test.cjs && node polish-test.cjs && node update-test.cjs && node dashboard-test.cjs",
-    "package": "node --experimental-wasm-jspi package.mjs"
+    "test": "node tests/check.cjs && node tests/bootstrap-test.cjs && node tests/native-test.cjs && node tests/polish-test.cjs && node tests/update-test.cjs && node tests/dashboard-test.cjs",
+    "test:signatures": "node --experimental-wasm-jspi tests/signature-test.mjs",
+    "package": "node --experimental-wasm-jspi build/package.mjs"
   }
 }
